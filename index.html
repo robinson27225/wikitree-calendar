@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WikiTree Calendar</title>
+<meta name="description" content="Every WikiTree challenge, livecast, and Zoom meeting, shown in your own time zone.">
+<link rel="icon" type="image/png" href="img/calendar-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="visually-hidden-focusable skip-link" href="#Main">Skip to the calendar</a>
+<header class="cal-header">
+  <div class="container-xl d-flex align-items-center gap-3">
+    <a href="https://www.wikitree.com/"><img src="img/wikitree-logo.png" alt="WikiTree home" width="76" height="76"></a>
+    <div>
+      <h1>WikiTree Calendar</h1>
+      <p class="lead mb-0"><a href="https://www.wikitree.com/wiki/Help:Challenges">Challenges</a>, <a href="https://www.wikitree.com/wiki/Help:LiveCasts">livecasts</a>, and meetings across the WikiTree community.</p>
+      <p class="follow mb-0"><a href="https://calendar.google.com/calendar?cid=NmliZzFvbmllN2QxcDVmZDFjanM0ajZucTBAZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ" target="_blank" rel="noopener">WikiTree Events Google Calendar</a></p>
+    </div>
+  </div>
+</header>
+
+<main id="Main" class="container-xl" tabindex="-1">
+  <form id="Tools" class="tools" role="search" hidden>
+    <div class="tool-search">
+      <label class="form-label" for="Search">Find an event</label>
+      <input class="form-control" type="search" id="Search" placeholder="Name or project" autocomplete="off">
+    </div>
+    <fieldset class="tool-types">
+      <legend class="form-label">Show</legend>
+      <div class="btn-group" id="Types">
+        <input class="btn-check" type="radio" name="type" id="Type-All" value="all" checked><label class="btn btn-secondary" for="Type-All">All</label>
+        <input class="btn-check" type="radio" name="type" id="Type-Challenge" value="challenge"><label class="btn btn-secondary" for="Type-Challenge">Challenges</label>
+        <input class="btn-check" type="radio" name="type" id="Type-Livecast" value="livecast"><label class="btn btn-secondary" for="Type-Livecast">Livecasts</label>
+        <input class="btn-check" type="radio" name="type" id="Type-Meeting" value="meeting"><label class="btn btn-secondary" for="Type-Meeting">Meetings</label>
+      </div>
+    </fieldset>
+    <div class="tool-zone">
+      <label class="form-label" for="Zone">Times shown in</label>
+      <select class="form-select" id="Zone"></select>
+    </div>
+    <fieldset class="tool-links">
+      <legend class="form-label">Links as</legend>
+      <div class="btn-group" id="Links">
+        <input class="btn-check" type="radio" name="links" id="Links-Text" value="text" checked><label class="btn btn-secondary" for="Links-Text">Text</label>
+        <input class="btn-check" type="radio" name="links" id="Links-Icons" value="icons"><label class="btn btn-secondary" for="Links-Icons">Icons</label>
+      </div>
+    </fieldset>
+  </form>
+  <p id="Count" class="visually-hidden" role="status"></p>
+
+  <div id="Status" class="notice" role="status">Loading the calendar…</div>
+  <noscript><p class="notice">This page needs JavaScript. You can also see <a href="https://www.wikitree.com/wiki/Help:Calendar">Help:Calendar</a> on WikiTree.</p></noscript>
+
+  <div id="Calendar" hidden>
+    <div class="row">
+      <section id="Sessions-Column" class="col-lg-7" aria-labelledby="Sessions">
+        <h2 id="Sessions">Livecasts and Meetings</h2>
+        <div id="Sessions-List"></div>
+      </section>
+      <section id="Challenges-Column" class="col-lg-5" aria-labelledby="Challenges">
+        <h2 id="Challenges">Challenges</h2>
+        <div id="Challenges-List"></div>
+      </section>
+    </div>
+    <section aria-label="Past events">
+      <details id="Past" class="past">
+        <summary><h2 id="Past-Heading">Past Events</h2> <span id="Past-Note"></span></summary>
+        <div id="Past-List"></div>
+      </details>
+    </section>
+  </div>
+
+  <section class="more row" aria-label="More about WikiTree events">
+    <div class="col-lg-7">
+      <h2>Share an Event</h2>
+      <p>Have a WikiTree event to share? Post it on G2G with the <a class="tag" href="https://www.wikitree.com/g2g/tag/wikitree_calendar">wikitree_calendar</a> tag. New challenges are announced under the <a class="tag" href="https://www.wikitree.com/g2g/tag/challenges">challenges</a> tag.</p>
+    </div>
+    <div class="col-lg-5">
+      <h2>Recurring Events</h2>
+      <ul>
+        <li><a href="https://www.wikitree.com/wiki/Help:Challenges#Big_Marathon_Weekends">Big Marathon Weekends</a></li>
+        <li><a href="https://www.wikitree.com/wiki/Help:Challenges#Ongoing_WikiTree_Challenges">Challenges</a></li>
+        <li><a href="https://www.wikitree.com/wiki/Help:Challenges#Other_Ongoing_Challenges">Other Ongoing Challenges</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="cal-footer">
+  <div class="container-xl">
+    <span id="Version"></span> Created by <a href="https://www.wikitree.com/wiki/Robinson-27225">Azure Robinson</a>. Events come from WikiTree's calendar pages through <a href="https://plus.wikitree.com/">WikiTree+</a> by <a href="https://www.wikitree.com/wiki/Trtnik-2">Aleš Trtnik</a>.
+  </div>
+</footer>
+<script src="js/calendar.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // WikiTree's Apps server can hold back scripts until the browser passes its security check. Reload once if that happens.
+  addEventListener("load", function () {
+    if (window.calendarStarted) { try { sessionStorage.removeItem("wikitreeCalendar.reloaded"); } catch (e) {} return; }
+    var tried = true;
+    try { tried = sessionStorage.getItem("wikitreeCalendar.reloaded") === "1"; sessionStorage.setItem("wikitreeCalendar.reloaded", "1"); } catch (e) {}
+    if (!tried) { location.reload(); return; }
+    document.getElementById("Status").textContent = "This page didn't finish loading. Please reload it.";
+  });
+</script>
+</body>
+</html>
