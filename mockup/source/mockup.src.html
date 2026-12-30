@@ -69,7 +69,7 @@ main.has-calendar { min-height:0; padding-bottom:0; }
 </style>
 </head>
 <body>
-<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.31.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.32.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
   <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
 <header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
@@ -149,14 +149,15 @@ const direct = (type, e) => isTeam() || (has("project") && type === "challenge" 
 // Scores are kept under a challenge's name and start date, so once it starts, a change to either one waits for Aleš, who moves the scores in WikiTree+.
 const started = (e) => !!e && e.type === "challenge" && e.date <= today;
 const movesScores = (a, b) => started(a) && !!a.tracking && !!b && (a.name !== b.name || a.date !== b.date);
-const mayAsk = (type) => has("host") && !allDay(type);
+const asker = () => (has("host") ? "host" : "project");
+const mayAsk = (type) => (has("host") || has("project")) && !allDay(type); // YouTube, Zoom, and Discord: the Team approves and sets them up
 const myTypes = () => Object.keys(TYPES).filter((t) => direct(t) || mayAsk(t));
 const me = () => (isTeam() ? "Team" : FROM.project);
 function canText() {
   if (isTeam()) return "Your changes go on the calendar right away.";
   const out = [];
   if (has("project")) out.push("Your Project Leader or Project Coordinator badge lets you add and edit challenges, except the ones marked Team-managed. Your changes go on the calendar right away.");
-  if (has("host")) out.push("Your Events Committee badge lets you ask for new YouTube, Zoom, and Discord events, and changes to them. The Team decides, then the calendar updates.");
+  if (has("host") || has("project")) out.push("You can also ask for a new YouTube, Zoom, or Discord event, or a change to one. The Team decides, and sets it up.".replace("also ", has("project") ? "also " : ""));
   return out.join(" ");
 }
 
@@ -713,8 +714,8 @@ function requestCard(r) {
 }
 function viewRequests() {
   const list = requests.filter((r) => isTeam() || mineToo(r)), open = list.filter((r) => r.state === "waiting"), done = list.filter((r) => r.state !== "waiting").reverse();
-  return [el("div", { className: "bar" }, el("h2", {}, isTeam() ? "Requests" : "My Requests"), !isTeam() && has("host") && button("Ask for a new event", () => openForm("add"), true)),
-    el("p", { className: "hint" }, isTeam() ? "YouTube, Zoom, and Discord events from hosts wait here until someone on the Team approves them. A new name or start date for a challenge that has started waits for Aleš." : [has("host") && "The Team makes the final decision on YouTube, Zoom, and Discord events, because they also go to Conference Keeper and social media.", has("project") && "Aleš reviews a new name or start date for a challenge that has started, because its scores have to be moved too."].filter(Boolean).join(" ")),
+  return [el("div", { className: "bar" }, el("h2", {}, isTeam() ? "Requests" : "My Requests"), !isTeam() && button("Ask for a new event", () => openForm("add"), true)),
+    el("p", { className: "hint" }, isTeam() ? "YouTube, Zoom, and Discord events that hosts, Project Leaders, and Project Coordinators ask for wait here until someone on the Team approves them. A new name or start date for a challenge that has started waits for Aleš." : ["The Team makes the final decision on YouTube, Zoom, and Discord events, and sets them up, because they also go to Conference Keeper and social media.", has("project") && "Aleš reviews a new name or start date for a challenge that has started, because its scores have to be moved too."].filter(Boolean).join(" ")),
     ...(open.length ? open.map(requestCard) : [el("p", {}, "Nothing is waiting.")]), done.length ? el("h2", { className: "mt-4 mb-3" }, "Decided") : "", ...done.map(requestCard)].filter(Boolean);
 }
 function viewTell() {
@@ -749,9 +750,9 @@ function viewHelp() {
       "Copy your participants' email addresses under My Captaining, and always paste them in Bcc. The leadership team goes in Cc, and their names are on the instructions page.",
       "People can register until the week ends, so copy a fresh list each time you write.",
       [ext(WIKI + "Space:WikiTree_Challenge_Team_Captain_Instructions", "WikiTree Challenge Team Captain Instructions"), " has the steps for the week."]),
-    topic(has("host") && !team, "Asking for a new event or a change",
+    topic((has("host") || has("project")) && !team, "Asking for a new event or a change",
       "On Events, ask for a YouTube, Zoom, or Discord event, or for a change to one.",
-      "The Team decides, then the calendar updates. Follow it under My Requests."),
+      "The Team decides, does the final setup, and makes any changes. Follow it under My Requests."),
     topic(has("host"), "Hosting marathon livecasts",
       "Sign up on Marathon Livecasts. No approval is needed, and you can give up a spot the same way.",
       "Admin hosts can be the main host or a backup. Any host can co-host.",
@@ -766,7 +767,7 @@ function viewHelp() {
       "Made a mistake? Undo it in History."),
     topic(team, "Running the calendar",
       "Events: add, edit, or cancel anything. To add dates early, choose \"Hide until\". Choose \"Hidden for now\" in the list to see them.",
-      "Requests: approve, edit, or decline what hosts ask for. A new name or start date for a challenge that has started waits there for Aleš.",
+      "Requests: approve, edit, or decline what people ask for. Use \"Edit first\" to finish setting up an event before it goes on the calendar. A new name or start date for a challenge that has started waits there for Aleš.",
       "Share Updates: tick off Conference Keeper and social media after each change.",
       "History: see every change, and undo one if you need to."),
     topic(team, "Running the marathons and the WikiTree Challenge",
@@ -795,7 +796,7 @@ function openCancel(e) {
     ev.preventDefault();
     const scope = chosenScope(f);
     if (direct(e.type, e)) { publish("cancel", e, null, scope, me()); say("Cancelled. It stays on the calendar, marked as cancelled."); }
-    else { ask("host", "cancel", e, null, scope, why.value.trim()); say("Sent to the Team."); }
+    else { ask(asker(), "cancel", e, null, scope, why.value.trim()); say("Sent to the Team."); }
     dialog.close(); draw();
   } }, heading((direct(e.type, e) ? "Cancel " : "Ask to cancel ") + e.name), el("p", { className: "mt-2" }, whenText(e)), scopeChoice(e, "one"),
     !direct(e.type, e) && el("div", { className: "mt-3" }, el("label", { className: "form-label", htmlFor: "Why" }, "Note to the Team (optional)"), why),
@@ -916,7 +917,7 @@ function openForm(kind, e, request) {
     if (request) { publish(kind, e, d, scope, `Requested by ${FROM[request.by]}, edited and approved by the Team`); request.state = "approved"; request.draft = d; request.scope = scope; request.reply = "Approved with changes."; say("Approved. The calendar is updated, and it's on the Share Updates list."); }
     else if (forAles(d)) { ask(isTeam() ? "team" : "project", kind, e, d, scope, ""); say(isTeam() ? "Sent to Aleš. It's under Requests." : "Sent to Aleš. You can follow it in My Requests."); }
     else if (now()) { publish(kind, e, d, scope, me()); say(isTeam() ? "The calendar is updated, and it's on the Share Updates list." : "The calendar is updated. The Team will see it on their Share Updates list."); }
-    else { ask("host", kind, e, d, scope, F.why.value.trim()); say("Sent to the Team. You can follow it in My Requests."); }
+    else { ask(asker(), kind, e, d, scope, F.why.value.trim()); say("Sent to the Team. You can follow it in My Requests."); }
     dialog.close(); draw();
   }
   if (!adding && started(e)) ["name", "date"].forEach((k) => { F[k].setAttribute("aria-describedby", "Started"); });
