@@ -9,12 +9,12 @@ Open `calendar-manager-mockup.html` in a browser. Tick any mix of badges at the 
 
 ## Who can do what
 - WikiTree Team: everything
-- Project Leaders and Project Coordinators: add, change, and cancel challenges, except Community-wide ones. They can let members register for a challenge, and see the names and WikiTree IDs (never email addresses) for the ones they set up.
+- Project Leaders and Project Coordinators: add, change, and cancel challenges, except Team-managed ones. They can let members register for a challenge, and see the names and WikiTree IDs (never email addresses) for the ones they set up.
 - Events Committee: ask for livecasts, Zoom meetings, and Discord events, and sign up to host marathon livecasts
 - Team captains: confirm for each marathon, and see their own team
 - Signed-in members who have signed the Honor Code: register for events that take registration
 
-A Community-wide challenge, such as the marathons, the WikiTree Challenge, Question of the Week, or Connection Checkers, can only be changed by the WikiTree Team.
+A Team-managed challenge, such as the marathons, the WikiTree Challenge, Question of the Week, or Connection Checkers, can only be changed by the WikiTree Team.
 
 These are only ideas until the real version is built. WikiTree itself would have to check them whenever something is saved.
 
