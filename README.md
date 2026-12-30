@@ -20,3 +20,11 @@ One page with every WikiTree challenge, livecast, and meeting. It replaces the e
 
 ## Tests
 `node --test`
+
+The sample events in `tests/` use made-up Zoom meeting numbers.
+
+## Calendar manager
+A mockup for adding events, approving requests, and registering is on the `calendar-manager` branch.
+
+## License
+The code is under the [MIT License](LICENSE). The pictures in `img/`, including the WikiTree logo, belong to their owners and aren't covered by it.

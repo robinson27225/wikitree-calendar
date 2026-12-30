@@ -29,7 +29,7 @@ test("no end time means midnight, and 23:59:59 means midnight", () => {
   assert.equal(C.clock(events.find((e) => e.name === "WT Challenge Reveal" && e.start > now).start, "UTC", false), "00:00");
 });
 test("sessions that start at midnight UTC keep their time, though the export leaves it out", () => {
-  const e = one({ name: "Chat", startDate: "2027-01-09", endDate: "2027-01-09", length: "1 hour", fsp: "{{Zoom|82336993562}}" });
+  const e = one({ name: "Chat", startDate: "2027-01-09", endDate: "2027-01-09", length: "1 hour", fsp: "{{Zoom|00000000004}}" });
   assert.equal(e.end - e.start, 3600000);
   assert.equal(e.type, "meeting");
   assert.equal(e.allDay, false);
@@ -46,7 +46,7 @@ test("the free text field", () => {
   assert.equal(C.parseExtra("{{YouTube|E48JZfFm6nY|Marathon Livecast|playlist=X}}").note, "Marathon Livecast");
   assert.equal(C.parseExtra("{{Zoom|123456789|Marathon Zoom}}").note, "Marathon Zoom");
   assert.equal(C.parseExtra("{{Zoom|123456789|Meet}}").note, "");
-  assert.equal(C.parseExtra("{{Zoom|82068844322|Meet}}").join.url, "https://wikitree.zoom.us/j/82068844322");
+  assert.equal(C.parseExtra("{{Zoom|00000000003|Meet}}").join.url, "https://wikitree.zoom.us/j/00000000003");
   assert.deepEqual(C.parseExtra("[[Space:A_B|My page]], bring '''notes'''"), { links: [{ url: "https://www.wikitree.com/wiki/Space:A_B", label: "My page" }], note: "bring notes", join: null });
   assert.equal(C.parseExtra("[javascript:alert(1) hi]").links.length, 0);
 });
@@ -103,7 +103,7 @@ test("wiki addresses written in other ways", () => {
 });
 
 test("calendar file and Outlook link carry the event", () => {
-  const e = { name: "Ask Aleš, live; Q&A", start: Date.UTC(2027, 0, 8, 14), end: Date.UTC(2027, 0, 8, 15), note: "", url: "https://www.wikitree.com/wiki/Space:Ask_Ale%C5%A1", g2g: "https://www.wikitree.com/g2g/2121816", join: { kind: "zoom", url: "https://wikitree.zoom.us/j/82068844322" } };
+  const e = { name: "Ask Aleš, live; Q&A", start: Date.UTC(2027, 0, 8, 14), end: Date.UTC(2027, 0, 8, 15), note: "", url: "https://www.wikitree.com/wiki/Space:Ask_Ale%C5%A1", g2g: "https://www.wikitree.com/g2g/2121816", join: { kind: "zoom", url: "https://wikitree.zoom.us/j/00000000003" } };
   const ics = C.icsFile(e, Date.UTC(2026, 11, 29));
   assert.ok(ics.includes("\r\nDTSTART:20270108T140000Z\r\nDTEND:20270108T150000Z\r\n"));
   assert.ok(ics.includes("SUMMARY:Ask Aleš\\, live\\; Q&A\r\n"));
