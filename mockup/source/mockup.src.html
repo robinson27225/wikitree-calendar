@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WikiTree Calendar Manager (mockup)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<style>
+:root { --dark:#25422d; --sage:#e5eecf; --pale:#e1f0b4; --line:#dedecb; --muted:#5a5a5a; --bs-body-font-family:"Roboto",system-ui,sans-serif; --bs-body-color:#333; --bs-link-color-rgb:0,128,0; --bs-link-hover-color-rgb:37,66,45; }
+h1,h2,h3 { color:var(--dark); font-weight:700; }
+h1 { font-size:1.75rem; margin:0; } h2 { font-size:1.375rem; margin:0; } h3 { font-size:1.0625rem; margin:0; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid var(--dark); outline-offset:2px; }
+.mock { background:#fcb815; color:#25422d; padding:.5rem 0; font-size:.9375rem; }
+.top { background:#f0f0eb; padding:.75rem 0; }
+.badges { display:flex; flex-wrap:wrap; gap:.125rem 1.25rem; } .badges legend { margin-bottom:.125rem; } .badges .form-check { margin:0; } .badges .form-check-input { border-color:#25422d; } .badges .form-check-input:checked { background-color:#25422d; }
+#Visitor { display:block; width:100%; border:0; min-height:80vh; }
+.form-label { font-size:.875rem; font-weight:500; margin-bottom:.25rem; }
+.form-control,.form-select { border-color:#767676; }
+.btn { --bs-btn-border-radius:.375rem; }
+.btn-main { --bs-btn-color:#fff; --bs-btn-bg:var(--dark); --bs-btn-border-color:var(--dark); --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#1a3021; --bs-btn-hover-border-color:#1a3021; --bs-btn-active-color:#fff; --bs-btn-active-bg:#1a3021; }
+.btn-plain { --bs-btn-color:var(--dark); --bs-btn-bg:#fff; --bs-btn-border-color:#767676; --bs-btn-hover-bg:var(--sage); --bs-btn-hover-color:var(--dark); --bs-btn-hover-border-color:#767676; --bs-btn-active-bg:var(--sage); --bs-btn-active-color:var(--dark); }
+nav { border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; margin-bottom:1.25rem; }
+nav button { background:none; border:0; border-bottom:4px solid transparent; padding:.75rem 0 .5rem; color:var(--dark); font-weight:500; }
+nav button[aria-current] { border-color:#8fc641; font-weight:700; }
+.count { background:var(--dark); color:#fff; border-radius:1rem; padding:0 .5rem; font-size:.8125rem; }
+.bar { display:flex; flex-wrap:wrap; gap:.75rem 1rem; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+.hint { color:var(--muted); font-size:.9375rem; }
+.day { background:var(--sage); padding:.375rem .75rem; font-size:1rem; border-radius:.25rem; margin-top:1.25rem; }
+.row-e { display:grid; grid-template-columns:7rem 1fr auto; gap:.25rem 1rem; padding:.75rem; border-bottom:1px solid var(--line); align-items:start; }
+.when { font-family:"Roboto Mono",monospace; font-size:.9375rem; }
+.when small { display:block; color:var(--muted); }
+.name { font-weight:500; }
+.off .name { text-decoration:line-through; }
+.tag { display:inline-block; font-size:.8125rem; padding:.0625rem .5rem; border-radius:1rem; background:var(--pale); color:var(--dark); margin-left:.375rem; }
+.tag.warn { background:#ffee99; } .tag.bad { background:#ffe0e0; color:#7a1212; }
+.acts { display:flex; flex-wrap:wrap; gap:.5rem; }
+.card-r { border:1px solid var(--line); border-radius:.5rem; padding:1rem; margin-bottom:1rem; }
+.diff { width:100%; margin:.75rem 0; font-size:.9375rem; }
+.diff th { font-weight:500; padding:.375rem .75rem .375rem 0; vertical-align:top; }
+.diff td { padding:.375rem .75rem .375rem 0; vertical-align:top; overflow-wrap:anywhere; }
+.diff tr { border-bottom:1px solid var(--line); }
+.diff .new { font-weight:500; color:var(--dark); }
+.sort { background:none; border:0; padding:.25rem 0; font:inherit; font-weight:500; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
+.pic { width:7rem; height:7rem; flex:none; display:flex; align-items:center; justify-content:center; text-align:center; background:#f0f0eb; border-radius:.375rem; padding:.375rem; font-size:.875rem; }
+.pic img { max-width:100%; max-height:100%; }
+.why { background:#f0f0eb; padding:.5rem .75rem; border-radius:.375rem; margin:.5rem 0; }
+.list { list-style:none; padding:0; } .list li { padding:.75rem 0; border-bottom:1px solid var(--line); }
+dialog { border:0; border-radius:.5rem; padding:0; width:min(44rem,calc(100vw - 1rem)); max-height:calc(100dvh - 1rem); box-shadow:0 1rem 3rem rgba(0,0,0,.35); }
+dialog::backdrop { background:rgba(37,66,45,.55); }
+dialog form { padding:1.25rem; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:.875rem 1rem; margin-top:1rem; } .wide { grid-column:1/-1; }
+fieldset { min-width:0; } legend { font-size:.875rem; font-weight:500; float:none; margin-bottom:.25rem; }
+.preview { background:var(--sage); border-radius:.375rem; padding:.75rem; }
+.preview ul { margin:.25rem 0 0; padding-left:1.25rem; }
+.errors { background:#ffe0e0; color:#7a1212; border-radius:.375rem; padding:.625rem .75rem; margin-top:1rem; }
+.foot { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:flex-end; margin-top:1.25rem; }
+#Said { position:fixed; left:50%; bottom:1rem; transform:translateX(-50%); background:var(--dark); color:#fff; padding:.625rem 1rem; border-radius:.375rem; width:max-content; max-width:calc(100vw - 2rem); z-index:5; }
+#Said:empty { display:none; }
+main { min-height:60vh; padding-bottom:5rem; }
+main.has-calendar { min-height:0; padding-bottom:0; }
+@media (max-width:575.98px) {
+  h1 { font-size:1.25rem; } .top img { width:44px; height:44px; }
+  .row-e { grid-template-columns:5.5rem 1fr; padding-inline:.25rem; column-gap:.75rem; } .row-e .acts { grid-column:2; }
+  .grid { grid-template-columns:1fr; } dialog form { padding:1rem; }
+}
+</style>
+</head>
+<body>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.27.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+  <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
+<header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
+</div></header>
+<main class="container-xl" id="Manager">
+  <nav id="Tabs" aria-label="Sections"></nav>
+  <div id="View"></div>
+</main>
+<iframe id="Visitor" title="WikiTree Calendar" hidden></iframe>
+<div id="Said" role="status"></div>
+<dialog id="Dialog" aria-labelledby="Dialog-Title"></dialog>
+<script type="application/json" id="Calendar-Page">@@FRAME@@</script>
+<script>
+(function () {
+"use strict";
+// ---------- Small helpers ----------
+const DAY = 86400000, ET = "America/New_York", MINE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k in n ? (n[k] = v) : n.setAttribute(k, v);
+  n.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false && k !== ""));
+  return n;
+}
+const button = (text, onclick, main) => el("button", { type: "button", className: "btn " + (main ? "btn-main" : "btn-plain"), onclick }, text);
+const small = (text, about, onclick, main) => { const b = button(text, onclick, main); b.classList.add("btn-sm"); b.setAttribute("aria-label", text + ": " + about); return b; };
+
+// ---------- Dates. Events keep the zone they were entered in, so a repeat stays at 9 AM when clocks change. ----------
+function parts(ms, zone) {
+  const p = {};
+  new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(ms).forEach((x) => { p[x.type] = x.value; });
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+function toMs(date, time, zone) {
+  const want = Date.parse(`${date}T${time}Z`);
+  let ms = want;
+  for (let i = 0; i < 2; i++) { const got = parts(ms, zone); ms += want - Date.parse(`${got.date}T${got.time}Z`); }
+  return ms;
+}
+const addDays = (date, n) => new Date(Date.parse(date + "T00:00Z") + n * DAY).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00Z") - Date.parse(a + "T00:00Z")) / DAY);
+const weekdayOf = (date) => new Date(date + "T00:00Z").getUTCDay();
+const today = parts(Date.now(), ET).date;
+const nextDay = (dow, after = 1) => addDays(today, after + ((dow - weekdayOf(addDays(today, after)) + 7) % 7));
+const longDay = (date) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(Date.parse(date + "T00:00Z")).replace(",", "");
+const clock = (ms, zone) => new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(ms);
+const zoneName = (z) => (z === ET ? "ET" : z === "UTC" ? "UTC" : "your time");
+const lengthText = (m) => (m % 60 ? (m > 60 ? Math.floor(m / 60) + " hr " : "") + (m % 60) + " min" : m / 60 + (m === 60 ? " hour" : " hours"));
+
+function repeatDates(first, how, count) {
+  const out = [first];
+  if (how === "none") return out;
+  if (how === "week" || how === "two") { for (let i = 1; i < count; i++) out.push(addDays(first, i * (how === "week" ? 7 : 14))); return out; }
+  // Same weekday each month, such as the second Friday. A fifth weekday skips months without one.
+  const nth = Math.ceil(Number(first.slice(8)) / 7), dow = weekdayOf(first);
+  let y = Number(first.slice(0, 4)), m = Number(first.slice(5, 7));
+  while (out.length < count) {
+    m++; if (m > 12) { m = 1; y++; }
+    const head = `${y}-${String(m).padStart(2, "0")}-`;
+    const d = 1 + ((dow - weekdayOf(head + "01") + 7) % 7) + (nth - 1) * 7;
+    if (d <= new Date(Date.UTC(y, m, 0)).getUTCDate()) out.push(head + String(d).padStart(2, "0"));
+  }
+  return out;
+}
+
+// ---------- Who can do what ----------
+const TYPES = { livecast: "Livecast", meeting: "Zoom meeting", discord: "Discord event", challenge: "Challenge" };
+const allDay = (type) => type === "challenge";
+const BADGES = { team: "WikiTree Team", project: "Project Leader or Coordinator", host: "Events Committee (host)", captain: "Marathon Team Captain", wtc: "WikiTree Challenge Captain" };
+const FROM = { host: "Host (Events Committee badge)", project: "Project Leader or Coordinator (badge)" };
+let signedIn = true, tab = "calendar", filter = "all", nextId = 1;
+const badges = new Set(["team"]);
+const has = (b) => signedIn && badges.has(b);
+const isTeam = () => has("team");
+// What someone can do is everything any of their badges allows, worked out for each kind of event.
+// Only the Team changes a Community-wide challenge, whatever other badges someone has.
+const direct = (type, e) => isTeam() || (has("project") && type === "challenge" && !(e && e.communityWide)); // no approval needed
+const mayAsk = (type) => has("host") && !allDay(type);
+const myTypes = () => Object.keys(TYPES).filter((t) => direct(t) || mayAsk(t));
+const me = () => (isTeam() ? "Team" : FROM.project);
+function canText() {
+  if (isTeam()) return "Your changes go on the calendar right away.";
+  const out = [];
+  if (has("project")) out.push("Your Project Leader or Project Coordinator badge lets you add and edit challenges, except the ones marked Community-wide. Your changes go on the calendar right away.");
+  if (has("host")) out.push("Your Events Committee badge lets you ask for new livecasts, Zoom meetings, and Discord events, and changes to them. The Team decides, then the calendar updates.");
+  return out.join(" ");
+}
+
+// ---------- Sample data ----------
+let events = [], requests = [], log = [], tell = [];
+const blank = () => ({ type: "meeting", name: "", date: "", time: "", mins: 60, zone: ET, lastDay: "", repeat: "none", count: 4, youtube: "", zoom: "", discord: "", page: "", g2g: "", tracking: "All", reg: "none", regOpen: "", regClose: "", communityWide: "", showFrom: "", owner: "" });
+// Dates can be added long before they are announced. Until then only the Team sees them, and WikiTree leaves them out for everyone else.
+// A Community-wide event with registration shows once registration opens. Other challenges show right away, and members can register from the opening date.
+const showsOn = (e) => (e.reg !== "none" && e.communityWide ? e.regOpen : e.showFrom) || "";
+const isHidden = (e) => showsOn(e) > today;
+const startOf = (e) => (allDay(e.type) ? Date.parse(e.date + "T00:00Z") : toMs(e.date, e.time, e.zone));
+
+function makeEvents(d) {
+  const series = d.repeat !== "none" ? "s" + nextId : "", gap = allDay(d.type) ? daysBetween(d.date, d.lastDay) : 0;
+  return repeatDates(d.date, d.repeat, Number(d.count)).map((date, i) => {
+    const e = { ...d, id: nextId++, series, date, lastDay: allDay(d.type) ? addDays(date, gap) : "", status: "on" };
+    if (i && d.type === "livecast") e.youtube = "";  // each livecast has its own video
+    if (i) e.g2g = "";
+    if (i && d.reg !== "none") { const gap = daysBetween(d.date, date); e.regOpen = addDays(d.regOpen, gap); e.regClose = addDays(d.regClose, gap); }
+    delete e.repeat; delete e.count;
+    return e;
+  });
+}
+function seed(d) { events.push(...makeEvents({ ...blank(), ...d })); }
+seed({ type: "livecast", name: "Saturday Roundup", date: nextDay(6), time: "10:00", mins: 120, youtube: "SampleVid01", page: "Space:Saturday_Roundup", repeat: "week", count: 5 });
+seed({ name: "Ask Aleš", date: nextDay(5, 5), time: "09:00", zoom: "00000000001", page: "Space:Ask_Aleš", repeat: "month", count: 3 });
+seed({ name: "Genealogy Collaboration Hour", date: nextDay(2), time: "17:00", zoom: "00000000002", page: "Space:Genealogy_Collaboration_Hour", repeat: "two", count: 3 });
+seed({ name: "Friday Date Night", date: nextDay(5, 5), time: "16:00", zoom: "00000000003", page: "Space:WikiTree_Friday_Date_Night", repeat: "two", count: 2 });
+seed({ name: "Tech Talk", date: nextDay(1, 20), time: "18:00", zoom: "00000000004", page: "Space:Tech_Talk_Zoom" });
+const month = addDays(today.slice(0, 8) + "01", 32).slice(0, 8) + "01", monthEnd = addDays(addDays(month, 32).slice(0, 8) + "01", -1);
+seed({ type: "challenge", name: "Connectors Challenge", date: month, lastDay: monthEnd, page: "Space:Connectors_Challenge", tracking: "Unconnected" });
+seed({ type: "challenge", name: "Ohio Project Challenge", date: month, lastDay: monthEnd, page: "Project:Ohio", reg: "individual", regOpen: addDays(today, -3), regClose: monthEnd, owner: "You" });
+seed({ type: "challenge", name: "Connection Checkers", date: nextDay(2), lastDay: addDays(nextDay(2), 6), page: "Help:Connection_Checkers", communityWide: "1" });
+seed({ type: "challenge", name: "Question of the Week", date: nextDay(1), lastDay: addDays(nextDay(1), 6), page: "Space:Question_of_the_Week", tracking: "", communityWide: "1" });
+
+// The real events, so registration can be compared with how it works now.
+seed({ type: "challenge", name: "Connect-a-Thon XIX", date: "2027-01-15", lastDay: "2027-01-18", page: "Help:Connect-a-Thon", g2g: "2119717", communityWide: "1", reg: "teams", regOpen: "2026-12-16", regClose: "2027-01-13" });
+seed({ type: "challenge", name: "WikiTree Challenge 2027-1: Mark Burdack", date: "2027-01-21", lastDay: "2027-01-28", page: "Space:WikiTree_Challenge_2027_Challenge_1", g2g: "2122875", tracking: "WikiTree_Challenge", communityWide: "1", reg: "individual", regOpen: "2026-12-21", regClose: "2027-01-28" });
+
+// The rest of the year, added ahead of time. Registration opens a month before, and closes two days before the start.
+[["Clean-a-Thon VI", "2027-04-16", "2027-04-19", "", "2027-03-16", "2027-04-14"], ["Connect-a-Thon XX", "2027-07-16", "2027-07-19", "Help:Connect-a-Thon", "2027-06-16", "2027-07-14"], ["Source-a-Thon XII", "2027-10-01", "2027-10-04", "Help:Source-a-Thon", "2027-09-01", "2027-09-29"]]
+  .forEach(([name, date, lastDay, page, regOpen, regClose]) => seed({ type: "challenge", name, date, lastDay, page, communityWide: "1", reg: "teams", regOpen, regClose }));
+// WikiTree Days and RootsTech are ordinary livecasts, Zoom meetings, and Discord events.
+[["livecast", "Live from RootsTech", "2027-03-04", "15:00", 60, "Help:LiveCasts"], ["livecast", "Saturday Roundup: RootsTech Edition", "2027-03-06", "10:00", 120, "Space:Saturday_Roundup"]]
+  .forEach(([type, name, date, time, mins, page]) => seed({ type, name, date, time, mins, page, showFrom: "2027-02-01" }));
+[["livecast", "WikiTree Days: Saturday Kickoff", "09:00", {}], ["meeting", "WikiTree Days: Chill & Chat", "11:00", { zoom: "00000000005" }], ["discord", "WikiTree Days: Disco(rd) Party", "20:00", { discord: "https://discord.gg/sample-days" }]]
+  .forEach(([type, name, time, link]) => seed({ type, name, date: "2027-11-06", time, page: "Help:WikiTree_Days", showFrom: "2027-10-04", ...link }));
+
+const find = (name) => events.find((e) => e.name === name);
+const formOf = (e) => ({ ...blank(), ...e, repeat: "none" });
+function ask(by, kind, e, draft, scope, why) { requests.push({ id: nextId++, by, kind, eventId: e ? e.id : 0, was: e ? { ...e } : null, draft, scope, why, state: "waiting", reply: "" }); }
+{
+  const f = find("Tech Talk");
+  ask("host", "change", f, { ...formOf(f), date: addDays(f.date, 7) }, "one", "Our host is away that week.");
+  ask("host", "add", null, { ...blank(), type: "discord", name: "Disco(rd) Party", date: nextDay(4, 5), time: "15:00", discord: "https://discord.gg/sample" }, "one", "We'd like to add this one to the calendar.");
+  const r = events.filter((e) => e.name === "Saturday Roundup")[1];
+  ask("host", "change", r, { ...formOf(r), youtube: "SampleVid02" }, "one", "The livecast is set up on YouTube now.");
+}
+
+// ---------- Registration, for events the Team has turned it on for ----------
+const REG = { none: "None", individual: "One list, no teams", teams: "Choose a team" };
+const ASK_REG = { none: "No", individual: "Yes" }; // Project Leaders and Coordinators: teams are only for the marathons
+const teams = [["Appalachia Roots", "USA"], ["Banyan Tree", "Country"], ["Canadian Connectors", "Country"], ["Cornbread Catchers", "USA"], ["Discord Detectives", "Non-Regional"], ["Eurovines", "Country"], ["Flying Dutchmen", "Country"], ["French Fries", "Country"], ["Germany Genies", "Country"], ["Globetrotters", "Non-Regional"], ["Grave Guardians", "Non-Regional"], ["Irish Seanchaithe", "Country"], ["Kiwi Crew", "Country"], ["Legacy Heirs", "Non-Regional"], ["Louisiana Roots", "USA"], ["Mid-Atlantic US", "USA"], ["Mighty Oaks", "Country"], ["Missouri Cousins", "USA"], ["Musty, Dusty Team", "Non-Regional"], ["NEWTs", "Non-Regional"], ["Nor'Easters", "USA"], ["Nordic Navigators", "Country"], ["Northwest Terriers", "USA"], ["Notables Network", "Non-Regional"], ["Smoking Snakes", "Country"], ["South African Springboks", "Country"], ["Southern Super Sweepers", "USA"], ["Southwest Sunshiners", "USA"], ["Splendid Spruces", "Non-Regional"], ["Super Aussie Genies", "Country"], ["Team Italy", "Country"], ["Team L'Chaim", "Non-Regional"], ["Team Massachusetts", "USA"], ["Team Roses", "Non-Regional"], ["Team Virginia", "USA"], ["Toddlin' Tortoises", "Non-Regional"], ["Tree Nuts", "Non-Regional"], ["Twisted Thistles", "Country"], ["Western Red Cedars", "USA"], ["Wizards of Aus", "Country"]].map(([name, kind]) => ({ name, kind, chat: "" }));
+const MY_TEAM = "Western Red Cedars", YOU = "Sample-100", HELP = "Help me choose";
+teams.find((t) => t.name === MY_TEAM).logo = "https://www.wikitree.com/photo.php/4/41/Western_Red_Cedars-16.png";
+let regs = [];
+const regEvents = () => events.filter((e) => e.reg !== "none" && e.status === "on").sort((a, b) => startOf(a) - startOf(b));
+const isOver = (e) => (e.lastDay || e.date) < today;
+// The next marathon, or the next WikiTree Challenge. Other challenges can take registration too, so the kind of list isn't enough to tell.
+const isWtc = (e) => e.reg === "individual" && e.communityWide && e.tracking === "WikiTree_Challenge";
+const nextThon = () => regEvents().find((e) => e.reg === "teams" && !isOver(e));
+const nextWtc = () => regEvents().find((e) => isWtc(e) && !isOver(e));
+const regState = (e) => (today < e.regOpen ? "soon" : today > e.regClose ? "closed" : "open");
+const regText = (e) => (e.reg === "none" ? "" : `${REG[e.reg]}. Opens ${longDay(e.regOpen)}, closes ${longDay(e.regClose)}`);
+const regsFor = (e) => regs.filter((r) => r.event === e.id && !r.asked);
+const nPeople = (n) => `${n} ${n === 1 ? "person" : "people"}`;
+function addReg(e, n, team, more) { regs.push({ id: nextId++, event: e.id, name: n === 100 ? "You" : "Member " + n, wt: "Sample-" + n, team: e.reg === "teams" ? team : "", note: "", first: false, badge: false, asked: false, ...more }); }
+{
+  const thon = find("Connect-a-Thon XIX"), wtc = find("WikiTree Challenge 2027-1: Mark Burdack");
+  [[1, "Canadian Connectors"], [2, "Canadian Connectors"], [3, "Team Roses"], [4, MY_TEAM], [5, MY_TEAM], [6, MY_TEAM]].forEach(([n, t]) => addReg(thon, n, t, { badge: n !== 6, first: n === 6 }));
+  addReg(thon, 7, HELP, { note: "My family is from Ohio, and I like finding sources.", first: true });
+  [10, 11, 12].forEach((n) => addReg(find("Ohio Project Challenge"), n, "", { first: n === 12 }));
+  [2, 5, 8, 9].forEach((n) => addReg(wtc, n, "", { badge: n < 9, first: n === 9 }));
+}
+const redraw = (id) => { draw(); const n = $(id); if (n) n.focus(); };
+const teamPicker = (id, value, label, help) => { const s = el("select", { className: "form-select", id }, ...(help ? [new Option(help, HELP)] : []), ...["Country", "USA", "Non-Regional"].map((k) => el("optgroup", { label: k }, ...teams.filter((t) => t.kind === k).map((t) => new Option(t.name, t.name))))); if (value) s.value = value; if (label) s.setAttribute("aria-label", label); return s; };
+const regHead = (e) => { const s = regState(e); return [el("h3", {}, e.name, el("span", { className: "tag" + (s === "open" ? "" : " warn") }, { open: "Registration open", soon: "Not open yet", closed: "Registration closed" }[s])),
+  el("div", { className: "hint" }, `${whenText(e)}. Registration ${s === "soon" ? "opens " + longDay(e.regOpen) : (s === "open" ? "closes " : "closed ") + longDay(e.regClose)}.`)]; };
+const table = (heads, rows) => el("div", { className: "table-responsive" }, el("table", { className: "diff" }, el("thead", {}, el("tr", {}, ...heads.map((t) => el("th", { scope: "col" }, t)))), el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", {}, c)))))));
+const newTag = (r) => (isCaptain(r) ? el("span", { className: "tag" }, "Captain") : r.first ? el("span", { className: "tag" }, "First time") : "");
+const email = (r) => r.wt.toLowerCase() + "@example.com";
+
+function regMember() {
+  const list = regEvents().filter((e) => !isHidden(e) && !isOver(e));
+  return [el("h2", { className: "mb-2" }, "My Registration"), el("p", { className: "hint" }, "You're signed in, and you've signed the Honor Code, so you can register."),
+    !list.length ? el("p", {}, "Nothing is taking registration right now.") : "", ...list.map((e) => {
+      const mine = regsFor(e).find((r) => r.wt === YOU), leads = mine && has("captain") && isCaptain(mine), open = regState(e) === "open" && !leads, hasTeams = e.reg === "teams";
+      const card = el("article", { className: "card-r" }, ...regHead(e));
+      const pick = hasTeams && teamPicker("Pick" + e.id, mine ? mine.team : HELP, "", "I'm not sure, help me choose");
+      const note = hasTeams && el("textarea", { className: "form-control", id: "Note" + e.id, rows: 2, value: mine ? mine.note : "" });
+      const noteBox = hasTeams && el("div", { className: "mt-2" }, el("label", { className: "form-label", htmlFor: "Note" + e.id }, "Where is your family from, or what do you like to work on?"), note);
+      const show = () => { if (hasTeams) noteBox.hidden = pick.value !== HELP; };
+      if (hasTeams) { pick.onchange = show; show(); }
+      if (mine) card.append(el("p", { className: "why" }, el("strong", {}, "You're registered. "), !hasTeams ? "" : mine.team === HELP ? "We'll choose a team for you." : `Your team is ${mine.team}.`, leads ? " You're one of its captains. To change teams or withdraw, change your answer under My Captaining first." : ""));
+      if (open) {
+        if (hasTeams) card.append(el("div", { className: "mt-3" }, el("label", { className: "form-label", htmlFor: "Pick" + e.id }, mine ? "Change your team" : "Choose a team"), pick), noteBox);
+        if (!mine) card.append(el("p", { className: "hint mt-2" }, `${hasTeams ? "Your team captain and the WikiTree Team" : isWtc(e) ? "The team captain and the WikiTree Team" : "Only the WikiTree Team"} will see your email address. Everyone can see your ${hasTeams ? "name, WikiTree ID, and team" : "name and WikiTree ID"}.`));
+        const save = () => {
+          if (mine) { mine.team = pick.value; mine.note = note.value.trim(); say("Your team is updated."); }
+          else { addReg(e, 100, hasTeams ? pick.value : "", { note: hasTeams ? note.value.trim() : "", first: true }); say("You're registered!"); }
+          redraw("Act" + e.id);
+        };
+        const go = !mine || hasTeams ? small(mine ? "Save" : "Register", e.name, save, true) : small("Withdraw", e.name, leave);
+        go.id = "Act" + e.id;
+        card.append(el("div", { className: "acts mt-3" }, go, mine && hasTeams && small("Withdraw", e.name, leave)));
+      }
+      function leave() { regs = regs.filter((r) => r !== mine); say("You're no longer registered."); redraw("Act" + e.id); }
+      const all = regsFor(e);
+      card.append(el("details", { className: "mt-3" }, el("summary", {}, `${nPeople(all.length)} registered`), table(["Name", "WikiTree ID", ...(hasTeams ? ["Team"] : [])], all.map((r) => [r.name, r.wt, ...(hasTeams ? [r.team === HELP ? "Not chosen yet" : r.team] : [])]))));
+      return card;
+    })].filter(Boolean);
+}
+
+const WIKI = "https://www.wikitree.com/wiki/";
+const ext = (url, text) => el("a", { href: url, target: "_blank", rel: "noopener" }, text);
+// Each heading sorts by its column, and pressing it again reverses the order. "n" is the order people registered.
+function sortable(list, by) {
+  let down = false;
+  const rows = list.map((r, i) => ({ r, n: i + 1, name: r.name, id: r.wt, email: email(r) })), body = el("tbody");
+  const heads = [["n", "#", "registration order"], ["name", "Name", "name"], ["id", "WikiTree ID", "WikiTree ID"], ["email", "Email", "email"]].map(([key, text, said]) => {
+    const mark = el("span", { ariaHidden: "true" });
+    const b = el("button", { type: "button", className: "sort", title: "Sort by " + said, onclick: () => { down = by === key && !down; by = key; fill(); } }, text, mark);
+    if (key === "n") b.setAttribute("aria-label", "Registration order");
+    return { key, mark, cell: el("th", { scope: "col" }, b) };
+  });
+  const fill = () => {
+    heads.forEach(({ key, mark, cell }) => { mark.textContent = key === by ? (down ? " ▼" : " ▲") : ""; if (key === by) cell.setAttribute("aria-sort", down ? "descending" : "ascending"); else cell.removeAttribute("aria-sort"); });
+    const compare = (a, b) => (by === "n" ? 0 : a[by].localeCompare(b[by], "en", { numeric: true, sensitivity: "base" })) || a.n - b.n;
+    body.replaceChildren(...rows.sort((a, b) => (down ? -1 : 1) * compare(a, b)).map(({ r, n }) => el("tr", {}, ...[String(n), el("span", {}, r.name, newTag(r)), r.wt, email(r)].map((c) => el("td", {}, c)))));
+  };
+  fill();
+  return el("div", { className: "table-responsive" }, el("table", { className: "diff" }, el("thead", {}, el("tr", {}, ...heads.map((x) => x.cell))), body));
+}
+const addresses = (n) => `${n} ${n === 1 ? "address" : "addresses"}`;
+const copyButton = (text, list, main) => { const b = button(text, async () => { try { await navigator.clipboard.writeText(list.map(email).join(", ")); say(`Copied ${addresses(list.length)}.`); } catch { say("Your browser didn't allow copying."); } }, main); b.disabled = !list.length; return b; };
+// The picture's own link, as saved, and the page about it on WikiTree, where a new version can be uploaded.
+const PHOTO = /^https:\/\/www\.wikitree\.com\/(photo\.php\/\w\/\w\w\/([^\/?#]+)\.(\w+)|photo\/\w+\/[^\/?#]+)$/;
+const photoPage = (url) => { const m = PHOTO.exec(url); return m && m[2] ? `https://www.wikitree.com/photo/${m[3].toLowerCase()}/${m[2]}` : url; };
+function pictureCard(o) {
+  const pic = el("div", { className: "pic" }), where = el("p", { className: "mb-2" }), input = el("input", { type: "url", className: "form-control", id: o.id, value: o.get(), placeholder: "https://www.wikitree.com/photo.php/..." });
+  input.setAttribute("aria-describedby", o.id + "-help");
+  const show = () => {
+    const url = o.get();
+    pic.replaceChildren(url.includes("/photo.php/") ? el("img", { alt: o.alt, onerror: () => pic.replaceChildren("The picture can't be shown here"), src: url }) : url ? "Saved" : o.none);
+    where.replaceChildren(url ? ext(photoPage(url), o.open) : o.none + ". Add yours below.");
+  };
+  show();
+  return el("form", { className: "card-r", noValidate: true, onsubmit: (ev) => { ev.preventDefault(); const v = input.value.trim(); if (v && !PHOTO.test(v)) return say("Use a link to a picture on WikiTree. It starts with https://www.wikitree.com/photo"); o.set(v); show(); say("Saved."); } },
+    el("h3", { className: "mb-3" }, o.title), el("div", { className: "d-flex flex-wrap gap-3" }, pic, el("div", { style: "flex:1 1 16rem; min-width:0" }, where, el("label", { className: "form-label", htmlFor: o.id }, o.label), input, el("p", { className: "hint mt-1", id: o.id + "-help" }, o.help), el("button", { type: "submit", className: "btn btn-plain btn-sm" }, "Save"))));
+}
+const HOSTS_PAGE = WIKI + "Space:WikiTree_Hosts";
+const HOW = "open the full-size picture, right-click it, choose Copy image address, and paste it here.";
+// The admin and challenge leadership team for this challenge. They go in Cc, and everyone else goes in Bcc.
+const LEADERS = [1, 2, 3].map((n) => ({ name: "Leader " + n, wt: "Sample-" + (400 + n) }));
+function regChallenge() {
+  const e = nextWtc();
+  if (!e) return [el("h2", {}, "WikiTree Challenge"), el("p", {}, "You aren't captaining a challenge right now.")];
+  const people = regsFor(e).filter((r) => r.wt !== YOU && !LEADERS.some((x) => x.wt === r.wt));
+  return [el("h2", { className: "mt-5 mb-2" }, "WikiTree Challenge"), el("p", { className: "hint" }, "You're the team captain for this challenge, so you can see everyone who registered and their email addresses."),
+    el("p", {}, ext(WIKI + "Space:WikiTree_Challenge_Team_Captain_Instructions", "WikiTree Challenge Team Captain Instructions")),
+    el("article", { className: "card-r" }, ...regHead(e), el("h3", { className: "mt-4" }, "Email your participants"),
+      el("p", { className: "why" }, el("strong", {}, "Participants go in the Bcc box, never To or Cc. "), "That keeps their email addresses private. The challenge leadership team goes in Cc, and your own address goes in To."),
+      el("div", { className: "acts" }, copyButton("Copy participants for Bcc", people, true), copyButton("Copy leadership for Cc", LEADERS)),
+      el("p", { className: "hint mt-2 mb-0" }, `Bcc: ${addresses(people.length)}. Cc: ${addresses(LEADERS.length)}. Yours isn't in either. People can register until the week ends, so copy a fresh list each time you write.`)),
+    el("article", { className: "card-r" }, el("h3", {}, `Participants (${people.length})`), el("p", { className: "hint mb-0" }, "By name. Press a heading to sort by it, and press it again to reverse the order."), people.length ? sortable(people, "name") : el("p", {}, "Nobody has registered yet.")),
+    el("article", { className: "card-r" }, el("h3", {}, `Challenge leadership team (${LEADERS.length})`), sortable(LEADERS, "name"))];
+}
+function regCaptain() {
+  const e = thonEvent(), team = teams.find((t) => t.name === MY_TEAM);
+  if (!e) return [];
+  if (myReply().reply === "no") return [el("p", { className: "hint mt-3" }, `You said you won't captain ${e.name}, so your team's list is closed. Change your answer above if you can after all.`)];
+  const list = regsFor(e).filter((r) => r.team === MY_TEAM), others = list.filter((r) => r.wt !== YOU), closed = regState(e) === "closed", asked = regs.filter((r) => r.event === e.id && r.asked);
+  const chat = el("input", { type: "text", className: "form-control", id: "Chat", value: team.chat, placeholder: "Link or number" });
+  const id = el("input", { type: "text", className: "form-control", id: "Missing", placeholder: "Sample-12" });
+  return [el("h2", { className: "mt-4 mb-2" }, MY_TEAM), el("p", { className: "hint" }, "You're this team's captain, so you can see its members and their email addresses. You can't see other teams' addresses."),
+    el("p", {}, ext(WIKI + "Space:Marathon_Team_Captains", "Marathon Team Captains"), ": instructions and email templates"),
+    el("article", { className: "card-r" }, ...regHead(e), el("h3", { className: "mt-4" }, `Registered team members (${list.length})`), el("p", { className: "hint mb-0" }, "In the order people registered. Press a heading to sort by it, and press it again to reverse the order."), sortable(list, "n")),
+    el("article", { className: "card-r" }, el("h3", {}, "Email your team"), el("p", { className: "why" }, el("strong", {}, "Paste the addresses in the Bcc box, not To or Cc. "), "That keeps everyone's email address private."),
+      el("div", { className: "acts" }, copyButton("Copy team for Bcc", others, true)), el("p", { className: "hint mt-2 mb-0" }, `${addresses(others.length)}, everyone but you.`)),
+    pictureCard({ id: "Logo", title: "Team logo", alt: MY_TEAM + " logo", none: "No logo yet", open: "See the logo on WikiTree", label: "Link to the logo on WikiTree", help: "Upload the logo to your team's Space page first. Then " + HOW + " It's used for every marathon.", get: () => team.logo || "", set: (v) => { team.logo = v; } }),
+    el("form", { className: "card-r", onsubmit: (ev) => { ev.preventDefault(); team.chat = chat.value.trim(); say("Saved."); } }, el("label", { className: "form-label", htmlFor: "Chat" }, "Your team's G2G chat for this marathon"), chat, el("div", { className: "acts mt-3" }, el("button", { type: "submit", className: "btn btn-plain btn-sm" }, "Save"))),
+    el("form", { className: "card-r", onsubmit: (ev) => {
+      ev.preventDefault();
+      const wt = id.value.trim();
+      if (!/^[^\s-][^\s]*-\d+$/.test(wt)) return say("Enter a WikiTree ID, such as Sample-12.");
+      if (regs.some((r) => r.event === e.id && r.wt.toLowerCase() === wt.toLowerCase())) return say("They're already registered, or you've already asked.");
+      regs.push({ id: nextId++, event: e.id, name: wt, wt, team: MY_TEAM, note: "", first: false, badge: false, asked: true }); say("Sent to the Team."); redraw("Missing");
+    } }, el("h3", {}, "Someone missing?"), closed ? [el("label", { className: "form-label mt-2", htmlFor: "Missing" }, "Their WikiTree ID"), id, el("div", { className: "acts mt-3" }, el("button", { type: "submit", className: "btn btn-plain btn-sm" }, "Ask the Team to add them"))] : el("p", { className: "hint mb-0" }, "You can ask the Team to add someone after registration closes. Until then, people can register themselves."),
+      ...asked.map((r) => el("p", { className: "why" }, `Waiting for the Team: ${r.wt}`)))];
+}
+
+let regPick = 0;
+// Whoever set up a challenge sees who registered for it. WikiTree must leave the email addresses out, not only hide them.
+const myReg = () => regEvents().filter((e) => e.owner === "You" && !e.communityWide);
+function regOwner() {
+  const list = myReg();
+  return [el("h2", { className: "mb-2" }, "Registration"), el("p", { className: "hint" }, "Challenges you set up that take registration. Members register themselves. You can see their names and WikiTree IDs, but not their email addresses."),
+    ...(list.length ? list.map((e) => { const all = regsFor(e); return el("article", { className: "card-r" }, ...regHead(e), el("h3", { className: "mt-4" }, `${nPeople(all.length)} registered`), all.length ? table(["Name", "WikiTree ID"], all.map((r) => [el("span", {}, r.name, newTag(r)), r.wt])) : el("p", { className: "mb-0" }, "Nobody has registered yet.")); }) : [el("p", {}, "None of your challenges take registration. Choose \"Let members register\" when you add or edit one.")])];
+}
+function regTeam() {
+  const list = regEvents();
+  if (!list.length) return [el("h2", {}, "Registration"), el("p", {}, "No upcoming event takes registration. Turn it on when you add or edit a challenge.")];
+  const e = list.find((x) => x.id === regPick) || list.find((x) => x.communityWide && !isOver(x)) || list.find((x) => !isOver(x)) || list[list.length - 1], all = regsFor(e), hasTeams = e.reg === "teams";
+  const pick = el("select", { className: "form-select w-auto", id: "RegEvent", onchange: () => { regPick = Number(pick.value); redraw("RegEvent"); } }, ...list.map((x) => new Option(x.name, x.id)));
+  pick.value = e.id; pick.setAttribute("aria-label", "Event");
+  const on = (t) => all.filter((r) => r.team === t.name).length;
+  const lost = all.filter((r) => r.team === HELP), asked = regs.filter((r) => r.event === e.id && r.asked), badge = all.filter((r) => !r.badge);
+  const out = [el("div", { className: "bar" }, el("h2", {}, "Registration"), el("div", { className: "acts" }, pick)), el("p", { className: "hint" }, "The Team manages registration. The Events Coordinator looks after it for the WikiTree Challenge and the marathons. Project Leaders and Coordinators can turn it on for their own challenges. Members register themselves, so nothing is copied by hand."),
+    el("article", { className: "card-r" }, ...regHead(e), el("p", { className: "mt-2 mb-0" }, el("strong", {}, `${nPeople(all.length)} registered`), `, ${all.filter((r) => r.first).length} for the first time.`),
+      hasTeams && el("details", { className: "mt-2" }, el("summary", {}, `${teams.filter((t) => on(t)).length} of ${teams.length} teams have members`), el("ul", { className: "mt-2 mb-0" }, ...teams.filter((t) => on(t)).map((t) => el("li", {}, `${t.name}: ${on(t)}${t.chat ? ". G2G chat: " + t.chat : ""}`)), el("li", {}, `${teams.filter((t) => !on(t)).length} with nobody yet`))))];
+  if (lost.length || asked.length || badge.length) out.push(el("h3", { className: "mt-4 mb-2" }, "Needs you"));
+  lost.forEach((r) => { const s = teamPicker("Lost" + r.id, "", "Team for " + r.name); s.classList.add("w-auto"); out.push(el("article", { className: "card-r" }, el("strong", {}, `${r.name} needs a team`), r.note && el("p", { className: "why" }, r.note), el("div", { className: "acts mt-2" }, s, small("Put on this team", r.name, () => { r.team = s.value; say(`${r.name} is on ${r.team}.`); redraw("RegEvent"); }, true)))); });
+  asked.forEach((r) => out.push(el("article", { className: "card-r" }, el("strong", {}, `${r.team}'s captain asked to add ${r.wt}`), el("div", { className: "acts mt-2" }, small("Add", r.wt, () => { r.asked = false; say(`${r.wt} is added.`); redraw("RegEvent"); }, true), small("Decline", r.wt, () => { regs = regs.filter((x) => x !== r); say("Declined."); redraw("RegEvent"); })))));
+  if (badge.length) out.push(el("article", { className: "card-r" }, el("strong", {}, `${nPeople(badge.length)} without the participant badge`), el("p", { className: "hint" }, badge.map((r) => r.wt).join(", ") + ". WikiTree might be able to award it automatically."), small("Mark as awarded", e.name, () => { badge.forEach((r) => { r.badge = true; }); say("Marked as awarded."); redraw("RegEvent"); })));
+  out.push(el("h3", { className: "mt-4" }, "Everyone registered"), table(["Name", "WikiTree ID", "Email", ...(hasTeams ? ["Team"] : []), "Badge", ""], all.map((r) => {
+    const row = [el("span", {}, r.name, newTag(r)), r.wt, email(r)];
+    if (isCaptain(r)) return [...row, r.team, r.badge ? "Awarded" : "Not yet", el("span", { className: "hint" }, "Set under Captains")];
+    if (hasTeams) { const s = teamPicker("Move" + r.id, r.team, "Team for " + r.name, "Not chosen yet"); s.classList.add("form-select-sm", "w-auto"); s.onchange = () => { r.team = s.value; say(`${r.name} is moved.`); redraw("Move" + r.id); }; row.push(s); }
+    return [...row, r.badge ? "Awarded" : "Not yet", small("Remove", r.name, () => { regs = regs.filter((x) => x !== r); say(`${r.name} is removed.`); redraw("RegEvent"); })];
+  })));
+  return out;
+}
+
+// ---------- Captains: the badge shows someone is a captain, and they confirm for each marathon ----------
+const REPLY = { waiting: "Waiting", yes: "Yes", no: "No" };
+// How many captains each team has. A team is covered once one of them says yes.
+const CAPTAINS = {"Appalachia Roots": 3, "Cornbread Catchers": 2, "Discord Detectives": 3, "Flying Dutchmen": 2, "Grave Guardians": 2, "Irish Seanchaithe": 2, "Kiwi Crew": 2, "Legacy Heirs": 2, "Mid-Atlantic US": 2, "Mighty Oaks": 2, "Musty, Dusty Team": 2, "NEWTs": 2, "Northwest Terriers": 2, "Smoking Snakes": 2, "South African Springboks": 2, "Super Aussie Genies": 2, "Team Virginia": 2, "Toddlin' Tortoises": 3, "Tree Nuts": 2, "Twisted Thistles": 2, "Western Red Cedars": 2};
+let capNo = 0, capId = 0;
+// Captains are asked again for each marathon, so a reply is saved with the marathon it was for.
+const XIX = find("Connect-a-Thon XIX");
+const newCap = (team, who, wt, replies) => ({ id: ++capId, team, who, wt, replies,
+  get reply() { const e = thonEvent(); return (e && this.replies[e.id]) || "waiting"; }, set reply(v) { const e = thonEvent(); if (e) this.replies[e.id] = v; } });
+const captains = teams.flatMap((t, i) => Array.from({ length: CAPTAINS[t.name] || 1 }, (_, k) => {
+  const mine = t.name === MY_TEAM, reply = mine ? (k ? "yes" : "waiting") : [4, 11, 19].includes(i) ? "waiting" : [7, 25].includes(i) ? "no" : k === 1 && i % 4 === 0 ? "waiting" : "yes";
+  return newCap(t.name, mine && !k ? "You" : "Captain " + ++capNo, mine && !k ? YOU : "Sample-" + (200 + capNo), { [XIX.id]: reply });
+}));
+const myReply = () => captains.find((c) => c.who === "You");
+const capsOf = (team) => captains.filter((c) => c.team === team);
+const teamReply = (team) => { const all = capsOf(team).map((c) => c.reply); return all.includes("yes") ? "yes" : all.includes("waiting") ? "waiting" : "no"; };
+// Saying yes also registers the captain on their team, or moves them there if they had registered for another one.
+function register(c, badge, e = thonEvent()) {
+  if (!e || c.replies[e.id] !== "yes") return;
+  const had = regs.find((x) => x.event === e.id && x.wt.toLowerCase() === c.wt.toLowerCase());
+  if (had) { had.team = c.team; had.asked = false; had.note = ""; } else regs.push({ id: nextId++, event: e.id, name: c.who, wt: c.wt, team: c.team, note: "", first: false, badge: !!badge, asked: false });
+}
+const isCaptain = (r) => captains.some((c) => c.replies[r.event] === "yes" && c.wt.toLowerCase() === r.wt.toLowerCase());
+const thonEvent = () => nextThon();
+captains.forEach((c) => register(c, true, XIX));
+function viewCaptains() {
+  const e = thonEvent();
+  return e ? captainsTeam(e) : [el("h2", {}, "Captains"), el("p", {}, "No marathon with teams is coming up.")];
+}
+// Everything a captain needs, for whichever captain badges they have.
+function viewCaptaining() {
+  const e = thonEvent(), out = [el("h2", { className: "mb-2" }, "My Captaining")];
+  if (has("captain")) out.push(...(e ? [...captainsMine(e), ...regCaptain()] : [el("p", {}, "No marathon with teams is coming up.")]));
+  if (has("wtc")) out.push(...regChallenge());
+  return out;
+}
+function captainsMine(e) {
+  const c = myReply(), set = (v) => { const was = c.reply; c.reply = v; register(c); say(v === "yes" ? `Thank you! You're confirmed, and registered for ${MY_TEAM}.` : was === "yes" ? "Thanks for telling us. You're still registered on the team. You can withdraw under My Registration." : "Thanks for telling us."); redraw("Reply-" + v); };
+  const answer = (v, text) => { const b = button(text, () => set(v), c.reply === v || (c.reply === "waiting" && v === "yes")); b.id = "Reply-" + v; b.setAttribute("aria-pressed", String(c.reply === v)); return b; };
+  return [el("p", { className: "hint" }, "Your Team Captain badge shows you've captained before. Please confirm for each marathon."),
+    el("article", { className: "card-r" }, el("h3", {}, `Will you captain ${MY_TEAM} for ${e.name}?`, el("span", { className: "tag" + (c.reply === "yes" ? "" : " warn") }, { waiting: "Please answer", yes: "You said yes", no: "You said no" }[c.reply])), el("div", { className: "hint" }, whenText(e)),
+      el("div", { className: "acts mt-3", role: "group", "aria-label": "Your answer" }, answer("yes", "Yes, I'll captain"), answer("no", "No, not this time")), el("p", { className: "hint mt-3 mb-0" }, "Saying yes also registers you for the marathon on this team, so you don't need to sign up separately. You can change your answer until registration closes."),
+      el("p", { className: "why mt-3 mb-0" }, el("strong", {}, "Captaining with you: "), capsOf(MY_TEAM).filter((x) => x !== c).map((x) => `${x.who} (${{ yes: "said yes", no: "said no", waiting: "hasn't answered" }[x.reply]})`).join(", ") || "Nobody yet"))];
+}
+function captainsTeam(e) {
+  const names = teams.map((t) => t.name), order = { no: 0, waiting: 1, yes: 2 }, n = (v) => names.filter((t) => teamReply(t) === v).length, quiet = captains.filter((c) => c.reply === "waiting").length;
+  const picker = (c) => { const s = el("select", { className: "form-select form-select-sm w-auto", id: "Cap" + c.id }, ...Object.entries(REPLY).map(([k, t]) => new Option(t, k))); s.value = c.reply; s.setAttribute("aria-label", `Reply from ${c.who}, ${c.team}`); s.onchange = () => { c.reply = s.value; register(c); say(`${c.who}: ${REPLY[c.reply]}.${c.reply === "yes" ? " They're registered too." : ""}`); draw(); const again = $(s.id); (again && again.checkVisibility() ? again : document.querySelector("nav [aria-current]")).focus(); }; return s; };
+  const list = (some) => table(["Team", "Captains and replies", ""], some.map((t) => [t, el("div", {}, ...capsOf(t).map((c) => el("div", { className: "d-flex flex-wrap align-items-center column-gap-2 mb-1" }, picker(c), el("span", { className: "text-nowrap" }, c.who)))), small(teamReply(t) === "no" ? "Choose a new captain" : "Add a captain", t, () => newCaptain(t))]));
+  const open = names.filter((t) => teamReply(t) !== "yes").sort((a, b) => order[teamReply(a)] - order[teamReply(b)]);
+  return [el("h2", { className: "mb-2" }, "Captains"), el("p", { className: "hint" }, "Captains with the badge confirm for themselves. A yes registers them and opens their team's page for this marathon. A team can have more than one captain, and it's confirmed once one of them says yes. You can also set a reply for someone who emailed you."),
+    el("article", { className: "card-r" }, el("h3", {}, e.name), el("p", { className: "mt-2 mb-0" }, el("strong", {}, `${n("yes")} of ${names.length} teams confirmed`), `, ${n("waiting")} waiting, and ${n("no")} looking for a captain. ${nPeople(quiet)} in all still to answer.`)),
+    open.length ? el("h3", { className: "mt-4" }, "Not confirmed yet") : "", open.length ? list(open) : "",
+    el("details", { className: "mt-3" }, el("summary", {}, `${n("yes")} confirmed`), list(names.filter((t) => teamReply(t) === "yes")))].filter(Boolean);
+}
+function newCaptain(team) {
+  const id = el("input", { type: "text", className: "form-control", id: "NewCap", placeholder: "Sample-12" }), bad = el("div", { className: "errors", role: "alert", hidden: true }, "Enter a WikiTree ID, such as Sample-12.");
+  openDialog(el("form", { noValidate: true, onsubmit: (ev) => { ev.preventDefault(); const v = id.value.trim(); if (!/^[^\s-][^\s]*-\d+$/.test(v)) { bad.hidden = false; id.focus(); return; } captains.push(newCap(team, v, v, {})); dialog.close(); say(`${v} has been asked to captain ${team}.`); draw(); } },
+    heading("New captain for " + team), bad, el("label", { className: "form-label mt-3", htmlFor: "NewCap" }, "Their WikiTree ID"), id, el("p", { className: "hint mt-2 mb-0" }, "They'll see the question when they sign in. A new captain needs the badge too."), el("div", { className: "foot" }, closer(), el("button", { type: "submit", className: "btn btn-main" }, "Ask them"))));
+}
+
+// ---------- Marathon livecasts: 19, every four hours, each with one main host, and any number of co-hosts and backups ----------
+const SPOTS = { lead: ["Main host", "Be the main host", "Give up main host"], co: ["Co-hosts", "Co-host", "Give up co-hosting"], backup: ["Backups", "Be a backup", "Give up backup"] };
+const casts = Array.from({ length: 19 }, (_, i) => ({ n: i + 1, ms: toMs("2027-01-15", "08:00", ET) + i * 4 * 3600000, lead: [], co: [], backup: [], sy: i < 18 ? "https://streamyard.com/sample" + String(i + 1).padStart(2, "0") : "" })); // made-up links: this page is public
+casts[0].lead = ["Host A"]; casts[0].co = ["Host B", "Host C"]; casts[0].backup = ["Host D"];
+casts[1].lead = ["Host B"]; casts[1].co = ["Host C"]; casts[2].co = ["Host D"]; casts[4].lead = ["Host D"]; casts[18].lead = ["Host A"]; casts[18].co = ["Host B"];
+// The Events Committee badge doesn't say who is an admin host, so the Team keeps that list here.
+const HOSTS = [["You", true], ["Host A", true], ["Host B", true], ["Host C", false], ["Host D", true], ["Host E", true], ["Host F", false]].map(([name, admin], i) => ({ name, admin, photo: "", onFile: i > 0 && i < 6 }));
+const mayLead = () => isTeam() || HOSTS.find((x) => x.name === "You").admin;
+// Only hosts and the Team ever get these links. WikiTree must leave them out for everyone else, not only hide them.
+const castsOver = () => isOver(events.find((e) => e.id === XIX.id)), seesStudio = () => isTeam() || has("host");
+function studioLinks() {
+  const box = el("textarea", { className: "form-control", id: "Studio", rows: 8, spellcheck: false, value: casts.map((c) => c.sy).join("\n") }), missing = casts.filter((c) => !c.sy).length;
+  return el("details", { className: "card-r", id: "StudioLinks" }, el("summary", {}, `StreamYard links: ${19 - missing} of 19 added`),
+    el("form", { className: "mt-2", onsubmit: (ev) => {
+      ev.preventDefault();
+      const lines = box.value.split("\n").map((t) => t.trim());
+      while (lines.length && !lines[lines.length - 1]) lines.pop();
+      const bad = lines.findIndex((t) => t && !/^https:\/\/streamyard\.com\/[a-z0-9]{6,}$/i.test(t));
+      if (lines.length > 19) return say("There are more than 19 lines.");
+      if (bad >= 0) return say(`Line ${bad + 1} isn't a StreamYard link.`);
+      const full = lines.filter(Boolean);
+      if (new Set(full).size < full.length) return say("Two livecasts have the same link.");
+      casts.forEach((c, i) => { c.sy = lines[i] || ""; }); say("StreamYard links saved."); draw(); $("StudioLinks").open = true; $("Studio").focus();
+    } }, el("label", { className: "form-label", htmlFor: "Studio" }, "One per line, in order from the kick-off to the wrap-up"), box, el("p", { className: "hint mt-1" }, "Only hosts and the Team can see these. Leave a line blank if a livecast has no link yet."), el("button", { type: "submit", className: "btn btn-plain btn-sm" }, "Save links")));
+}
+function hostList() {
+  return el("details", { className: "card-r" }, el("summary", {}, `Host list: ${HOSTS.filter((x) => x.admin).length} admin hosts and ${HOSTS.filter((x) => !x.admin).length} co-hosts`), el("p", { className: "hint mt-2" }, "The badge doesn't say who is an admin host, so that's set here. The Events Coordinator manages this list. Only the Team sees it. The headshots are on the ", ext(HOSTS_PAGE, "WikiTree Hosts"), " page."),
+    table(["Host", "Can be", "Headshot"], HOSTS.map((x, i) => { const s = el("select", { className: "form-select form-select-sm w-auto", id: "Host" + i }, new Option("Admin host: any spot", "1"), new Option("Co-host only", "")); s.value = x.admin ? "1" : ""; s.setAttribute("aria-label", x.name === "You" ? "You" : x.name); s.onchange = () => { x.admin = !!s.value; say("Host list updated."); draw(); $("HostList").open = true; $(s.id).focus(); }; return [x.name === "You" ? "You (when you don't have the Team badge)" : x.name, s, x.photo ? ext(photoPage(x.photo), "See it on WikiTree") : x.onFile ? "Yes" : "None yet"]; })));
+}
+let castFilter = "all";
+const lacks = (c) => [!c.lead.length && "Needs a main host", !c.co.length ? "Needs co-hosts" : c.co.length === 1 && "Needs another co-host", !c.backup.length && "Needs a backup"].filter(Boolean);
+const holds = (c) => Object.keys(SPOTS).some((k) => c[k].includes("You"));
+function viewHosting() {
+  const choose = [["all", "All livecasts"], ["needs", "Needs hosts"], ["mine", "Mine"]].map(([k, t]) => { const b = button(t, () => { castFilter = k; redraw("Cast-" + k); }, castFilter === k); b.id = "Cast-" + k; b.classList.add("btn-sm"); b.setAttribute("aria-pressed", String(castFilter === k)); return b; });
+  if (castsOver()) {
+    const e = thonEvent(), hosts = isTeam() && hostList();
+    if (hosts) hosts.id = "HostList";
+    return [el("h2", { className: "mb-2" }, "Marathon Livecasts"), el("p", {}, e ? `The livecasts for ${e.name} haven't been added yet.` : "No marathon is coming up."), hosts].filter(Boolean);
+  }
+  const have = (k, min) => casts.filter((c) => c[k].length >= min).length, list = casts.filter((c) => castFilter === "needs" ? lacks(c).length : castFilter === "mine" ? holds(c) : true);
+  const out = [el("h2", { className: "mb-2" }, "Marathon Livecasts"), el("p", { className: "hint" }, "Connect-a-Thon XIX has 19 livecasts, one every four hours. " + (isTeam() ? "Admin hosts can take any spot, because they can go live and end the broadcast. Other hosts can co-host." : mayLead() ? "You're an admin host, so you can take any open spot. No approval is needed." : "You can co-host as many as you like. No approval is needed. An admin host goes live and ends the broadcast.")), el("p", { className: "why" }, el("strong", {}, "Please don't share the StreamYard links. "), "Only hosts and the Team can see them."),
+    el("article", { className: "card-r" }, el("ul", { className: "mb-0" }, el("li", {}, `${have("lead", 1)} of 19 have a main host`), el("li", {}, `${have("co", 2)} of 19 have two co-hosts`), el("li", {}, `${have("backup", 1)} of 19 have a backup`)))];
+  if (isTeam()) { const idle = HOSTS.map((x) => x.name).filter((n) => n !== "You" && !casts.some((c) => Object.keys(SPOTS).some((k) => c[k].includes(n)))); out.push(el("p", { className: "why" }, el("strong", {}, "Hosts who haven't signed up: "), idle.join(", ") + ". Only the Team sees this.")); const hosts = hostList(); hosts.id = "HostList"; out.push(hosts, studioLinks()); }
+  if (has("host")) { const x = HOSTS.find((h) => h.name === "You"); out.push(pictureCard({ id: "Headshot", title: "Your headshot", alt: "Your headshot", none: "No headshot yet", open: "See your headshot on WikiTree", label: "Link to your headshot on WikiTree", help: ["New host, or want to change it? Upload a high-resolution photo to the ", ext(HOSTS_PAGE, "WikiTree Hosts"), " page first. Then " + HOW + " We use headshots on livecast covers and social posts."], get: () => x.photo, set: (v) => { x.photo = v; } })); }
+  out.push(el("div", { className: "acts mt-3", role: "group", "aria-label": "Show" }, ...choose));
+  let last = "";
+  list.forEach((c) => {
+    const day = longDay(parts(c.ms, ET).date), when = `${day}, ${clock(c.ms, ET)}`, hour = clock(c.ms, ET);
+    if (day !== last) { out.push(el("h3", { className: "day" }, day)); last = day; }
+    const act = (k) => {
+      const mine = c[k].includes("You");
+      if (!mine && k !== "co" && !mayLead()) return null;
+      if (!mine && ((k === "lead" && c[k].length) || (k === "lead" ? c.co.includes("You") || c.backup.includes("You") : c.lead.includes("You")))) return null;
+      const b = small(SPOTS[k][mine ? 2 : 1], when, () => { c[k] = mine ? c[k].filter((x) => x !== "You") : [...c[k], "You"]; say(mine ? "You gave up that spot." : "You're signed up!"); redraw($id(c, k)); }, k === "lead" && !mine); b.id = $id(c, k); return b;
+    };
+    out.push(el("div", { className: "row-e" }, el("div", { className: "when" }, hour, MINE !== ET && clock(c.ms, MINE) !== hour && el("small", {}, clock(c.ms, MINE) + " your time")),
+      el("div", {}, el("span", { className: "name" }, c.n === 1 ? "Kick-off" : c.n === 19 ? "Wrap-up" : hour === "12:00 AM" ? "Midnight Madness" : "Livecast " + c.n), holds(c) && el("span", { className: "tag" }, "You're signed up"), ...lacks(c).map((t) => el("span", { className: "tag warn" }, t)),
+        ...Object.entries(SPOTS).map(([k, [label]]) => el("div", { className: "hint" }, `${label}: ${c[k].join(", ") || "Open"}`)),
+        seesStudio() && (c.sy ? el("button", { type: "button", className: "sort", ariaLabel: `Open in StreamYard: ${when}`, onclick: () => say("In the real page, this opens the livecast in StreamYard.") }, "Open in StreamYard") : el("div", { className: "hint" }, "StreamYard link: not added yet"))),
+      el("div", { className: "acts" }, act("lead"), act("co"), act("backup"))));
+  });
+  if (!list.length) out.push(el("p", { className: "mt-3" }, castFilter === "mine" ? "You haven't signed up for a livecast yet." : "Every livecast has the hosts it needs."));
+  return out;
+}
+const $id = (c, k) => `Spot-${c.n}-${k}`;
+
+// ---------- Making changes ----------
+const laterOnes = (e) => (e.series ? events.filter((x) => x.series === e.series && x.id !== e.id && x.date > e.date && x.status === "on") : []);
+
+// Every change goes through here, so each one is in History and can be undone.
+function publish(kind, target, draft, scope, who) {
+  const before = [], after = [];
+  if (kind === "add") after.push(...makeEvents({ ...draft, owner: who === me() ? "You" : "" }));
+  else [target, ...(scope === "later" ? laterOnes(target) : [])].forEach((e, i) => {
+    before.push({ ...e });
+    if (kind === "cancel") { after.push({ ...e, status: "cancelled" }); return; }
+    const shift = daysBetween(target.date, draft.date), next = { ...e, ...draft, id: e.id, series: e.series, status: e.status };
+    delete next.repeat; delete next.count;
+    if (i) {
+      // Later dates only get what was edited, so a date someone already moved stays moved.
+      Object.keys(e).forEach((k) => { if (k in draft && draft[k] === target[k]) next[k] = e[k]; });
+      const gap = (x) => daysBetween(x.date, x.lastDay);
+      next.date = addDays(e.date, shift);
+      if (draft.lastDay) next.lastDay = addDays(next.date, gap(draft) === gap(target) ? gap(e) : gap(draft));
+      if (draft.type === "livecast") next.youtube = e.youtube;
+      next.g2g = e.g2g;
+      if (next.reg !== "none") ["regOpen", "regClose"].forEach((k) => { if (draft[k] !== target[k]) next[k] = addDays(draft[k], daysBetween(draft.date, next.date)); });
+    }
+    after.push(next);
+  });
+  const ids = after.map((e) => e.id);
+  events = events.filter((e) => !ids.includes(e.id)).concat(after);
+  const what = { add: "Added", change: "Changed", cancel: "Cancelled" }[kind], more = after.length > 1 ? ` (${after.length} dates)` : "";
+  const entry = { id: nextId++, what: `${what} ${after[0].name}${more}`, who, before, after, undone: false };
+  log.unshift(entry);
+  tell.unshift({ id: entry.id, what: entry.what, detail: kind === "change" ? changes(before[0], after[0]).map(([l, a, b]) => `${l}: ${a} → ${b}`).join(". ") : whenText(after[0]) + (isHidden(after[0]) ? `. Hidden until ${longDay(showsOn(after[0]))}, so don't share it yet` : ""), keeper: false, social: false });
+}
+function undo(entry) {
+  const ids = entry.after.map((e) => e.id);
+  events = events.filter((e) => !ids.includes(e.id)).concat(entry.before);
+  entry.undone = true;
+  const t = tell.find((x) => x.id === entry.id);
+  // If nobody was told yet, there is nothing to correct.
+  if (t && !t.keeper && !t.social) tell = tell.filter((x) => x !== t);
+  else tell.unshift({ id: nextId++, what: "Undone: " + entry.what, detail: "Tell them it's back to how it was.", keeper: false, social: false });
+  say("Undone.");
+  draw();
+}
+// An older change can't be undone on top of a newer one to the same event.
+const canUndo = (entry) => !entry.undone && !log.slice(0, log.indexOf(entry)).some((l) => !l.undone && l.after.some((a) => entry.after.some((b) => a.id === b.id)));
+
+function whenText(e) {
+  if (allDay(e.type)) return longDay(e.date) + " to " + longDay(e.lastDay);
+  const ms = toMs(e.date, e.time, e.zone);
+  return `${longDay(e.date)}, ${clock(ms, e.zone)} ${zoneName(e.zone)}, ${lengthText(e.mins)}`;
+}
+const LED = { "": "The Team, Project Leaders, and Coordinators", 1: "Only the Team (Community-wide)" };
+const TRACK = { All: "All contributions", WikiTree_Challenge: "WikiTree Challenge", Unsourced: "Unsourced profiles", Unconnected: "Unconnected profiles", Suggestions: "Suggestions", "": "No scoreboard" };
+function changes(a, b) {
+  const rows = [["Name", a.name, b.name], ["When", whenText(a), whenText(b)], ["YouTube", a.youtube, b.youtube], ["Zoom", a.zoom, b.zoom], ["Discord", a.discord, b.discord], ["WikiTree page", a.page, b.page], ["G2G post", a.g2g, b.g2g], ["Scoreboard", a.type === "challenge" ? TRACK[a.tracking] : "", b.type === "challenge" ? TRACK[b.tracking] : ""], ["Registration", regText(a), regText(b)], ["Shows from", a.showFrom && longDay(a.showFrom), b.showFrom && longDay(b.showFrom)], ["Who can change it", a.type === "challenge" ? LED[a.communityWide] : "", b.type === "challenge" ? LED[b.communityWide] : ""]];
+  return rows.filter(([, x, y]) => x !== y).map(([l, x, y]) => [l, x || "None", y || "None"]);
+}
+function clashes(d, dates, ignore) {
+  if (allDay(d.type)) return [];
+  const out = [];
+  dates.forEach((date) => {
+    const s = toMs(date, d.time, d.zone), f = s + d.mins * 60000;
+    events.forEach((e) => {
+      if (ignore.includes(e.id) || allDay(e.type) || e.status !== "on" || (!isTeam() && isHidden(e))) return;
+      const s2 = startOf(e), f2 = s2 + e.mins * 60000;
+      if (s < f2 && s2 < f) out.push(`${e.name} is on at the same time on ${longDay(date)}.`);
+    });
+  });
+  return out;
+}
+
+// ---------- Page ----------
+let sayTimer;
+function say(text) { $("Said").textContent = text; clearTimeout(sayTimer); sayTimer = setTimeout(() => { $("Said").textContent = ""; }, 6000); }
+
+// ---------- What visitors see: the real WikiTree Calendar page, given these events in the same form as its usual feed ----------
+function feed() {
+  const at = (ms) => { const p = parts(ms, "UTC"); return [p.date, p.time + ":00.000"]; };
+  // A few events that are over or already running, as the real page has.
+  const lastSaturday = addDays(nextDay(6), -7), firstOfMonth = today.slice(0, 8) + "01";
+  const extra = [
+    { ...blank(), status: "on", type: "livecast", name: "Saturday Roundup", date: lastSaturday, time: "10:00", mins: 120, youtube: "SampleVid00", page: "Space:Saturday_Roundup" },
+    { ...blank(), status: "on", type: "challenge", name: "Connectors Challenge", date: firstOfMonth, lastDay: addDays(month, -1), page: "Space:Connectors_Challenge", tracking: "Unconnected" }
+  ];
+  return { activeChallenges: [...extra, ...events.filter((e) => !isHidden(e))].map((e) => {
+    const off = e.status === "cancelled", raw = { name: (off ? "Cancelled: " : "") + e.name, page: e.page, g2g: (/(\d{4,})/.exec(e.g2g) || [""])[0] };
+    if (e.type === "challenge") return { ...raw, startDate: e.date, endDate: addDays(e.lastDay, 1), length: daysBetween(e.date, e.lastDay) + 1 + " days", tracking: off ? "" : e.tracking };
+    const s = startOf(e), [startDate, startTime] = at(s), [endDate, endTime] = at(s + e.mins * 60000);
+    const fsp = off ? "" : e.youtube ? `{{YouTube|${e.youtube}}}` : e.zoom ? (/^\d+$/.test(e.zoom) ? `{{Zoom|${e.zoom}}}` : `[${e.zoom}]`) : e.discord ? `[${e.discord} Join on Discord]` : "";
+    return { ...raw, startDate, startTime, endDate, endTime, length: e.mins + " minutes", fsp };
+  }) };
+}
+window.mockupFeed = feed;
+function showVisitor() {
+  const frame = $("Visitor");
+  frame.onload = () => {
+    if (signedIn) { const top = frame.contentDocument.querySelector(".cal-header"); top.querySelector("img").parentNode.remove(); top.querySelector("h1").remove(); top.style.cssText = "background:none; padding:0"; }
+    const body = frame.contentDocument.body, fit = () => { frame.style.height = body.offsetHeight + "px"; };
+    new frame.contentWindow.ResizeObserver(fit).observe(body);
+    fit();
+  };
+  frame.srcdoc = JSON.parse($("Calendar-Page").textContent);
+}
+
+const waiting = () => requests.filter((r) => r.state === "waiting");
+function draw() {
+  $("Top").hidden = $("Manager").hidden = !signedIn;
+  $("Visitor").hidden = signedIn && tab !== "calendar";
+  if (!signedIn) { showVisitor(); return; }
+  const left = tell.filter((t) => !t.keeper || !t.social).length;
+  const team = isTeam(), tabs = [
+    ["calendar", "Calendar"],
+    (team || has("project") || has("host")) && ["events", "Events"],
+    team ? ["requests", "Requests", waiting().length] : has("host") && ["requests", "My Requests", waiting().filter((r) => r.by === "host").length],
+    has("project") && !team && ["registration", "Registration"],
+    team && ["registration", "Registration", regs.filter((r) => r.asked || r.team === HELP).length],
+    team && ["captains", "Captains", teams.filter((t) => teamReply(t.name) !== "yes").length],
+    (team || has("host")) && ["hosting", "Marathon Livecasts"],
+    team && ["tell", "Share Updates", left],
+    (team || has("project")) && ["history", "History"],
+    ["register", "My Registration"],
+    (has("captain") || has("wtc")) && ["captaining", "My Captaining", has("captain") && myReply().reply === "waiting" ? 1 : 0],
+    ["help", "Help"]
+  ].filter(Boolean);
+  if (!tabs.some(([id]) => id === tab)) { tab = "calendar"; $("Visitor").hidden = false; }
+  $("Tabs").replaceChildren(...tabs.map(([id, name, n]) => {
+    const b = el("button", { type: "button", onclick: () => { tab = id; draw(); document.querySelector("nav [aria-current]").focus(); } }, name, n ? " " : "", n ? el("span", { className: "count" }, n) : "");
+    if (id === tab) b.setAttribute("aria-current", "page");
+    return b;
+  }));
+  $("Manager").classList.toggle("has-calendar", tab === "calendar");
+  $("View").replaceChildren(...{ calendar: () => { showVisitor(); return []; }, events: viewEvents, requests: viewRequests, registration: isTeam() ? regTeam : regOwner, register: regMember, captains: viewCaptains, captaining: viewCaptaining, hosting: viewHosting, tell: viewTell, history: viewHistory, help: viewHelp }[tab]());
+}
+
+function viewEvents() {
+  const types = myTypes(), straight = types.some(direct);
+  const pick = el("select", { className: "form-select w-auto", id: "Filter", onchange: () => { filter = pick.value; draw(); $("Filter").focus(); } }, new Option("All events", "all"), ...Object.entries(TYPES).map(([k, v]) => new Option(v + "s", k)), ...(isTeam() ? [new Option("Hidden for now", "hidden")] : []));
+  pick.value = filter;
+  pick.setAttribute("aria-label", "Show");
+  const list = events.filter((e) => (isTeam() || !isHidden(e)) && (filter === "all" || (filter === "hidden" ? isHidden(e) : e.type === filter))).sort((a, b) => startOf(a) - startOf(b) || a.name.localeCompare(b.name));
+  const out = [el("div", { className: "bar" }, el("h2", {}, "Events"), el("div", { className: "acts" }, pick, types.length && button(straight ? "Add an event" : "Ask for a new event", () => openForm("add"), true)))];
+  out.push(el("p", { className: "hint" }, canText(), " Times are Eastern (ET)."));
+  let last = "";
+  list.forEach((e) => {
+    const day = allDay(e.type) ? e.date : parts(startOf(e), ET).date;
+    if (day !== last) { out.push(el("h3", { className: "day" }, longDay(day))); last = day; }
+    out.push(eventRow(e));
+  });
+  if (!list.length) out.push(el("p", {}, "No events of this kind."));
+  return out;
+}
+function eventRow(e) {
+  const mine = direct(e.type, e) || mayAsk(e.type), off = e.status === "cancelled";
+  const pending = waiting().some((r) => r.eventId === e.id && (isTeam() || has("host")));
+  const ms = startOf(e);
+  return el("div", { className: "row-e" + (off ? " off" : "") },
+    el("div", { className: "when" }, allDay(e.type) ? "All day" : clock(ms, ET), el("small", {}, allDay(e.type) ? "to " + longDay(e.lastDay).split(" ").slice(1, 3).join(" ") : "to " + clock(ms + e.mins * 60000, ET))),
+    el("div", {}, el("span", { className: "name" }, e.name), el("span", { className: "tag" }, TYPES[e.type]), e.communityWide && el("span", { className: "tag" }, "Community-wide"), isHidden(e) && el("span", { className: "tag warn" }, "Hidden until " + longDay(showsOn(e))), off && el("span", { className: "tag bad" }, "Cancelled"), pending && el("span", { className: "tag warn" }, "Change requested"),
+      mine && !off && e.type === "livecast" && !e.youtube && el("span", { className: "tag warn" }, "Needs a YouTube link"),
+      mine && !off && e.type === "meeting" && !e.zoom && el("span", { className: "tag warn" }, "Needs a Zoom meeting ID"),
+      mine && !off && e.type === "discord" && !e.discord && el("span", { className: "tag warn" }, "Needs a Discord link"),
+      el("div", { className: "hint" }, e.page.replace(/_/g, " "))),
+    mine && !off ? el("div", { className: "acts" }, small(direct(e.type, e) ? "Edit" : "Ask for a change", `${e.name}, ${longDay(e.date)}`, () => openForm("change", e)), small(direct(e.type, e) ? "Cancel event" : "Ask to cancel", `${e.name}, ${longDay(e.date)}`, () => openCancel(e))) : null);
+}
+
+function diffTable(r) {
+  const rows = r.kind === "change" ? changes(r.was, r.draft) : r.kind === "add" ? changes({ ...blank(), type: r.draft.type, date: r.draft.date, lastDay: r.draft.lastDay || r.draft.date, time: r.draft.time || "00:00", name: "", tracking: "x" }, r.draft).filter(([l]) => l !== "When").map(([l, , b]) => [l, b]) : [];
+  if (r.kind === "add") rows.splice(1, 0, ["When", whenText(r.draft)]);
+  if (r.kind === "add" && r.draft.repeat !== "none") rows.splice(2, 0, ["Repeats", repeatText(r.draft)]);
+  if (r.kind === "cancel") rows.push(["When", whenText(r.was)]);
+  const change = r.kind === "change";
+  return el("table", { className: "diff" }, change && el("thead", {}, el("tr", {}, ...["What", "Now", "Requested"].map((t) => el("th", { scope: "col" }, t)))),
+    el("tbody", {}, ...rows.map(([l, ...v]) => el("tr", {}, el("th", { scope: "row" }, l), ...v.map((x, i) => el("td", { className: change && i ? "new" : "" }, x))))));
+}
+const REPEAT = { none: "Doesn't repeat", week: "Every week", two: "Every 2 weeks", month: "Every month, same weekday" };
+const repeatText = (d) => `${REPEAT[d.repeat]}, ${d.count} dates`;
+const KIND = { add: "New event", change: "Change", cancel: "Cancel" };
+
+function requestCard(r) {
+  const e = events.find((x) => x.id === r.eventId), name = r.kind === "add" ? r.draft.name : r.was.name;
+  const later = r.scope === "later";
+  const card = el("article", { className: "card-r" }, el("h3", {}, `${KIND[r.kind]}: ${name}`, el("span", { className: "tag " + ({ waiting: "warn", declined: "bad" }[r.state] || "") }, { waiting: "Waiting for the Team", approved: "Approved", declined: "Declined" }[r.state])),
+    el("div", { className: "hint" }, `From: ${FROM[r.by]}. ${later ? "This date and all later ones." : r.kind === "add" ? "" : "This date only."}`), diffTable(r),
+    r.why && el("p", { className: "why" }, r.why), r.reply && el("p", { className: "why" }, el("strong", {}, "Team: "), r.reply));
+  if (r.state !== "waiting") return card;
+  if (!isTeam()) { card.append(small("Withdraw", name, () => { requests = requests.filter((x) => x !== r); say("Request withdrawn."); draw(); })); return card; }
+  const d = r.draft, gone = r.kind !== "add" && (!e || e.status !== "on");
+  const stale = !gone && r.kind === "change" && changes(r.was, e).length > 0;
+  if (gone) card.append(el("p", { className: "errors" }, "This event has been cancelled or removed since they asked."));
+  if (stale) card.append(el("p", { className: "errors" }, "This event has changed since they asked. Use Edit first to check it."));
+  if (r.kind !== "cancel" && !gone) clashes(d, r.kind === "add" ? repeatDates(d.date, d.repeat, Number(d.count)) : [d.date], [r.eventId]).slice(0, 3).forEach((c) => card.append(el("p", { className: "hint" }, "Heads up: " + c)));
+  const approve = () => { publish(r.kind, e, d, r.scope, `Requested by ${FROM[r.by]}, approved by the Team`); r.state = "approved"; say("Approved. The calendar is updated, and it's on the Share Updates list."); draw(); };
+  card.append(el("div", { className: "acts mt-2" }, !gone && !stale && small("Approve", name, approve, true), !gone && r.kind !== "cancel" && small("Edit first", name, () => openForm(r.kind, e, r)), small("Decline", name, () => openDecline(r))));
+  return card;
+}
+function viewRequests() {
+  const list = requests.filter((r) => isTeam() || r.by === "host"), open = list.filter((r) => r.state === "waiting"), done = list.filter((r) => r.state !== "waiting").reverse();
+  return [el("div", { className: "bar" }, el("h2", {}, isTeam() ? "Requests" : "My Requests"), !isTeam() && button("Ask for a new event", () => openForm("add"), true)),
+    el("p", { className: "hint" }, isTeam() ? "Livecasts, Zoom meetings, and Discord events from hosts wait here until someone on the Team approves them." : "The Team makes the final decision, because events also go to Conference Keeper and social media."),
+    ...(open.length ? open.map(requestCard) : [el("p", {}, "Nothing is waiting.")]), done.length ? el("h2", { className: "mt-4 mb-3" }, "Decided") : "", ...done.map(requestCard)].filter(Boolean);
+}
+function viewTell() {
+  const box = (t, key, name) => { const i = el("input", { type: "checkbox", className: "form-check-input", id: key + t.id, checked: t[key], onchange: () => { t[key] = i.checked; draw(); $(key + t.id).focus(); } }); return el("div", { className: "form-check" }, i, el("label", { className: "form-check-label", htmlFor: key + t.id }, name)); };
+  return [el("h2", { className: "mb-2" }, "Share Updates"), el("p", { className: "hint" }, "Each change lands here, so Conference Keeper and social media don't get missed. Tick each one when it's done."),
+    tell.length ? el("ul", { className: "list" }, ...tell.map((t) => el("li", {}, el("div", { className: "name" }, t.what, t.keeper && t.social ? el("span", { className: "tag" }, "Done") : ""), el("div", { className: "hint" }, t.detail), el("div", { className: "acts mt-2", role: "group", "aria-label": t.what }, box(t, "keeper", "Conference Keeper"), box(t, "social", "Social media"))))) : el("p", {}, "Nothing to share yet. Approve a request or edit an event to see how this works.")];
+}
+function viewHistory() {
+  const list = log.filter((l) => isTeam() || (l.after[0].type === "challenge" && !l.after.some(isHidden)));
+  return [el("h2", { className: "mb-2" }, "History"), el("p", { className: "hint" }, isTeam() ? "Every change, with the newest first. Anyone on the Team can undo one." : "Every change to a challenge, with the newest first. You can undo one if it was a mistake, unless the challenge is marked Community-wide."),
+    list.length ? el("ul", { className: "list" }, ...list.map((l) => el("li", { className: "bar" }, el("div", {}, el("span", { className: "name" }, l.what), l.undone ? el("span", { className: "tag" }, "Undone") : "", el("div", { className: "hint" }, l.who)), !isTeam() && [...l.before, ...l.after].some((x) => x.communityWide) ? el("span", { className: "hint" }, "Community-wide") : canUndo(l) ? small("Undo", l.what, () => undo(l)) : l.undone ? "" : el("span", { className: "hint" }, "Undo the newer change first")))) : el("p", {}, "No changes yet.")];
+}
+// Everyone signed in gets help for what their own badges let them do.
+function viewHelp() {
+  const topic = (show, title, ...points) => show && el("article", { className: "card-r" }, el("h3", {}, title), el("ul", { className: "mt-2 mb-0" }, ...points.map((p) => el("li", {}, p))));
+  const team = isTeam();
+  return [el("h2", { className: "mb-2" }, "Help"), el("p", { className: "hint" }, "This page shows help for the badges you have."),
+    topic(true, "The calendar",
+      "The Calendar tab is the same calendar everyone sees. The other tabs depend on your badges."),
+    topic(true, "Registering",
+      "The WikiTree Challenge, the marathons, and some other challenges take registration. Use My Registration.",
+      "For a marathon, choose a team, or choose \"I'm not sure, help me choose\" and we'll find one for you.",
+      "You can change teams or withdraw until registration closes.",
+      "Everyone can see your name, WikiTree ID, and team. Only your captain, if there is one, and the WikiTree Team can see your email address."),
+    topic(has("captain"), "Captaining a marathon team",
+      "Say yes or no for each marathon under My Captaining. Saying yes also registers you.",
+      "Copy your team's email addresses there, and always paste them in Bcc.",
+      "Press a heading in the list to sort by it. Press it again to reverse the order.",
+      "You can add your team's logo and G2G chat. If someone is missing after registration closes, ask the Team to add them.",
+      ["There are instructions and email templates on ", ext(WIKI + "Space:Marathon_Team_Captains", "Marathon Team Captains"), "."]),
+    topic(has("wtc"), "Captaining the WikiTree Challenge",
+      "Under My Captaining, there's one button for participants and one for the challenge leadership. Participants go in Bcc, and leadership goes in Cc.",
+      "People can register until the week ends, so copy a fresh list each time you write.",
+      [ext(WIKI + "Space:WikiTree_Challenge_Team_Captain_Instructions", "WikiTree Challenge Team Captain Instructions"), " has the steps for the week."]),
+    topic(has("host") && !team, "Asking for a new event or a change",
+      "On Events, ask for a livecast, Zoom meeting, or Discord event, or for a change to one.",
+      "The Team decides, then the calendar updates. Follow it under My Requests."),
+    topic(has("host"), "Hosting marathon livecasts",
+      "Sign up on Marathon Livecasts. No approval is needed, and you can give up a spot the same way.",
+      "Admin hosts can be the main host or a backup. Any host can co-host.",
+      "Each livecast has one main host. If someone else takes it just before you, you'll be a co-host and a backup instead.",
+      "Please don't share the StreamYard links. Only hosts and the Team can see them.",
+      ["Add or change your headshot there too. Upload the photo to ", ext(HOSTS_PAGE, "WikiTree Hosts"), " first."]),
+    topic(has("project") && !team, "Adding and changing challenges",
+      "On Events, you can add, edit, or cancel challenges. Changes go on the calendar right away.",
+      "To take sign-ups, choose \"Let members register\" and the dates it opens and closes. See who has registered under Registration.",
+      "Challenges marked Community-wide can only be changed by the Team.",
+      "Made a mistake? Undo it in History."),
+    topic(team, "Running the calendar",
+      "Events: add, edit, or cancel anything. To add dates early, choose \"Hide until\". Choose \"Hidden for now\" in the list to see them.",
+      "Requests: approve, edit, or decline what hosts ask for.",
+      "Share Updates: tick off Conference Keeper and social media after each change.",
+      "History: see every change, and undo one if you need to."),
+    topic(team, "Running the marathons and the WikiTree Challenge",
+      "Registration: put people on teams, move them, or add someone.",
+      "Captains: see who has said yes, set a reply for someone who emailed you, or add a captain.",
+      "Marathon Livecasts: keep the host list, and add the StreamYard links."),
+    el("article", { className: "card-r" }, el("h3", {}, "Who to ask"), el("p", { className: "mt-2 mb-0" }, "Questions about the calendar or an event? Ask the ", ext(WIKI + "Help:Events_Coordinator", "Events Coordinator"), "."))].filter(Boolean);
+}
+
+// ---------- Pop-ups ----------
+const dialog = $("Dialog");
+function openDialog(form) { dialog.replaceChildren(form); dialog.showModal(); }
+const heading = (t) => el("h2", { id: "Dialog-Title" }, t);
+const closer = (text) => button(text || "Go back", () => dialog.close());
+function scopeChoice(e, value) {
+  const n = laterOnes(e).length;
+  if (!n) return null;
+  const opt = (v, t) => el("div", { className: "form-check" }, el("input", { type: "radio", className: "form-check-input", name: "scope", id: "scope-" + v, value: v, checked: v === value }), el("label", { className: "form-check-label", htmlFor: "scope-" + v }, t));
+  return el("fieldset", { className: "wide" }, el("legend", {}, "Which dates?"), opt("one", "Only this date"), opt("later", `This date and the ${n} after it`));
+}
+const chosenScope = (f) => (f.querySelector("[name=scope]:checked") || { value: "one" }).value;
+
+function openCancel(e) {
+  const why = el("textarea", { className: "form-control", id: "Why", rows: 2 });
+  const f = el("form", { onsubmit: (ev) => {
+    ev.preventDefault();
+    const scope = chosenScope(f);
+    if (direct(e.type, e)) { publish("cancel", e, null, scope, me()); say("Cancelled. It stays on the calendar, marked as cancelled."); }
+    else { ask("host", "cancel", e, null, scope, why.value.trim()); say("Sent to the Team."); }
+    dialog.close(); draw();
+  } }, heading((direct(e.type, e) ? "Cancel " : "Ask to cancel ") + e.name), el("p", { className: "mt-2" }, whenText(e)), scopeChoice(e, "one"),
+    !direct(e.type, e) && el("div", { className: "mt-3" }, el("label", { className: "form-label", htmlFor: "Why" }, "Note to the Team (optional)"), why),
+    direct(e.type, e) && el("p", { className: "hint mt-3 mb-0" }, "People will still see it, marked as cancelled. You can undo this in History."),
+    el("div", { className: "foot" }, closer(), el("button", { type: "submit", className: "btn btn-main" }, direct(e.type, e) ? "Cancel event" : "Send request")));
+  openDialog(f);
+}
+function openDecline(r) {
+  const why = el("textarea", { className: "form-control", id: "Why", rows: 3, required: true });
+  openDialog(el("form", { onsubmit: (ev) => { ev.preventDefault(); r.state = "declined"; r.reply = why.value.trim(); dialog.close(); say("Declined. They'll see your reason in My Requests."); draw(); } },
+    heading("Decline this request"), el("label", { className: "form-label mt-3", htmlFor: "Why" }, "Tell them why"), why, el("div", { className: "foot" }, closer(), el("button", { type: "submit", className: "btn btn-main" }, "Decline"))));
+}
+
+function youtubeId(text) { const m = /(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})(?![\w-])/.exec(text) || /^([\w-]{11})$/.exec(text); return m ? m[1] : ""; }
+// The meeting ID is enough for a plain WikiTree link. A link with a passcode, or on another Zoom address, is kept whole.
+function zoomId(text) {
+  const id = text.replace(/[\s-]/g, ""), m = /^(?:https:\/\/)?((?:[\w-]+\.)*zoom\.us)\/j\/(\d{9,12})(\?[^\s[\]]*)?$/.exec(text);
+  if (/^\d{9,12}$/.test(id)) return id;
+  return !m ? "" : m[3] || m[1] !== "wikitree.zoom.us" ? `https://${m[1]}/j/${m[2]}${m[3] || ""}` : m[2];
+}
+
+function openForm(kind, e, request) {
+  const adding = kind === "add", types = myTypes(), now = () => direct(F.type ? F.type.value : v.type, v);
+  const v = request ? { ...request.draft } : adding ? { ...blank(), type: types[0] } : formOf(e);
+  const F = {};
+  const field = (key, label, node, cls, hint) => { node.id = "f-" + key; F[key] = node; const box = el("div", { className: cls || "" }, el("label", { className: "form-label", htmlFor: node.id }, label), node, hint && el("div", { className: "hint", id: node.id + "-hint" }, hint)); if (hint) node.setAttribute("aria-describedby", node.id + "-hint"); node.box = box; return box; };
+  const input = (type, value, more) => el("input", { type, className: "form-control", value, ...more });
+  const select = (pairs, value) => { const s = el("select", { className: "form-select" }, ...pairs.map(([k, t]) => new Option(t, k))); s.value = value; return s; };
+  const zones = [[ET, "Eastern (ET)"], ["UTC", "UTC / GMT"]];
+  if (![ET, "UTC"].includes(MINE)) zones.push([MINE, "My time (" + MINE.split("/").pop().replace(/_/g, " ") + ")"]);
+  const lengths = [30, 60, 90, 120, 180].map((m) => [String(m), lengthText(m)]);
+
+  const sent = el("div", { className: "hint wide" }), go = el("button", { type: "submit", className: "btn btn-main" });
+  const preview = el("div", { className: "preview wide", "aria-live": "polite" }), errors = el("div", { className: "errors", role: "alert", hidden: true });
+  const f = el("form", { noValidate: true, oninput: refresh, onsubmit: submit },
+    heading(request ? "Edit, then approve" : adding ? (types.some(direct) ? "Add an event" : "Ask for a new event") : (direct(v.type, v) ? "Edit " : "Ask for a change: ") + e.name), errors,
+    el("div", { className: "grid" },
+      types.length > 1 && adding ? field("type", "Kind of event", select(types.map((t) => [t, TYPES[t]]), v.type), "wide") : "",
+      field("name", "Name", input("text", v.name), "wide"),
+      field("date", "Date", input("date", v.date)), field("lastDay", "Last day", input("date", v.lastDay)),
+      field("time", "Start time", input("time", v.time)), field("zone", "Time zone", select(zones, v.zone)), field("mins", "How long", select(lengths, String(v.mins))),
+      adding ? field("repeat", "Repeats", select(Object.entries(REPEAT), v.repeat)) : "", adding ? field("count", "How many dates", input("number", v.count, { min: "2", max: "52" })) : "",
+      field("youtube", "YouTube link", input("text", v.youtube), "wide", "Leave blank if it isn't set up yet. Each date needs its own link."),
+      field("zoom", "Zoom link or meeting ID", input("text", v.zoom), "wide", "Paste the full link if it has a passcode. Leave blank if it isn't set up yet."),
+      field("discord", "Discord link", input("text", v.discord), "wide", "Leave blank if it isn't set up yet."),
+      isTeam() ? field("showFrom", "Hide until (optional)", input("date", v.showFrom), "wide", "Leave blank to show it right away. Until then, only the Team can see it.") : "",
+      field("tracking", "Scoreboard counts", select(Object.entries(TRACK).filter(([k]) => isTeam() || k !== "WikiTree_Challenge"), v.tracking), "wide"),
+      isTeam() ? field("reg", "Registration", select(Object.entries(REG), v.reg), "wide", "Choosing teams is for the marathons.") : types.some(direct) ? field("reg", "Let members register", select(Object.entries(ASK_REG), v.reg), "wide", "Members register themselves. You'll see their names and WikiTree IDs, but not their email addresses.") : "",
+      types.some(direct) ? field("regOpen", "Registration opens", input("date", v.regOpen)) : "", types.some(direct) ? field("regClose", "Registration closes", input("date", v.regClose)) : "",
+      isTeam() ? field("communityWide", "Who can change or cancel it", select([["", LED[""]], ["1", LED[1]]], v.communityWide), "wide", "Community-wide challenges with registration stay hidden until it opens.") : "",
+      field("page", "WikiTree page (optional)", input("text", v.page, { placeholder: "Space:Page_Name" })), field("g2g", "G2G post (optional)", input("text", v.g2g, { placeholder: "Link or number" })),
+      !adding && scopeChoice(e, request ? request.scope : "one"),
+      isTeam() ? "" : field("why", "Note to the Team (optional)", el("textarea", { className: "form-control", rows: 2 }), "wide"), preview, sent),
+    el("div", { className: "foot" }, closer(), go));
+
+  function read() {
+    const d = { ...v };
+    Object.keys(F).forEach((k) => { if (k !== "why") d[k] = F[k].value.trim(); });
+    d.mins = Number(d.mins);
+    if (d.type === "challenge") { d.time = ""; d.youtube = d.zoom = d.discord = ""; } else { d.lastDay = ""; d.reg = "none"; d.communityWide = ""; [["livecast", "youtube"], ["meeting", "zoom"], ["discord", "discord"]].forEach(([t, k]) => { if (d.type !== t) d[k] = ""; }); }
+    if (d.reg === "none") d.regOpen = d.regClose = "";
+    if (d.type === "challenge" && (d.reg === "teams" || d.tracking === "WikiTree_Challenge")) d.communityWide = "1"; // the marathons and the WikiTree Challenge
+    if (d.reg !== "none" && d.communityWide) d.showFrom = "";
+    return d;
+  }
+  function check(d) {
+    const bad = [];
+    if (!d.name) bad.push(["name", "Add a name."]);
+    if (!d.date) bad.push(["date", "Choose a date."]); else if (adding && d.date < today) bad.push(["date", "Choose a date that hasn't passed."]);
+    if (allDay(d.type)) { if (!d.lastDay) bad.push(["lastDay", "Choose the last day."]); else if (d.date && d.lastDay < d.date) bad.push(["lastDay", "The last day is before the first day."]); }
+    else if (!d.time) bad.push(["time", "Choose a start time."]);
+    if (d.youtube && !youtubeId(d.youtube)) bad.push(["youtube", "That doesn't look like a YouTube link."]);
+    if (d.zoom && !zoomId(d.zoom)) bad.push(["zoom", "That doesn't look like a Zoom link or meeting ID."]);
+    if (d.discord && !/^https:\/\/(www\.)?discord\.(gg|com)\/\S+$/.test(d.discord)) bad.push(["discord", "That doesn't look like a Discord link."]);
+    if (d.repeat !== "none" && !(Number.isInteger(Number(d.count)) && d.count >= 2 && d.count <= 52)) bad.push(["count", "Choose between 2 and 52 dates."]);
+    if (d.reg !== "none") {
+      if (!d.regOpen) bad.push(["regOpen", "Choose when registration opens."]);
+      if (!d.regClose) bad.push(["regClose", "Choose when registration closes."]);
+      else if (d.regOpen && d.regClose < d.regOpen) bad.push(["regClose", "Registration closes before it opens."]);
+      else if (d.lastDay && d.regClose > d.lastDay) bad.push(["regClose", "Registration closes after the event ends."]);
+    }
+    return bad;
+  }
+  function refresh() {
+    const d = read(), ch = d.type === "challenge", days = allDay(d.type);
+    go.textContent = request ? "Approve with changes" : !now() ? "Send request" : adding ? "Add to calendar" : "Save changes";
+    sent.hidden = isTeam();
+    sent.textContent = now() ? "This goes on the calendar right away." : "This goes to the Team to decide.";
+    const show = { lastDay: days, time: !days, zone: !days, mins: !days, youtube: d.type === "livecast", zoom: d.type === "meeting", discord: d.type === "discord", showFrom: d.reg === "none" || !d.communityWide, why: !now(), communityWide: ch && d.reg !== "teams" && d.tracking !== "WikiTree_Challenge", tracking: ch, reg: ch, regOpen: ch && d.reg !== "none", regClose: ch && d.reg !== "none", count: d.repeat !== "none" };
+    Object.entries(show).forEach(([k, on]) => { if (F[k]) F[k].box.hidden = !on; });
+    if (check({ ...d, name: d.name || "x", youtube: "", zoom: "", discord: "", reg: "none" }).length) { preview.replaceChildren(el("span", { className: "hint" }, "Fill in the date and time to see how it will look.")); return; }
+    const dates = repeatDates(d.date, d.repeat, Number(d.count)), ignore = e ? [e.id] : [];
+    const lines = dates.slice(0, 6).map((date) => {
+      if (days) return whenText({ ...d, date, lastDay: addDays(date, daysBetween(d.date, d.lastDay)) });
+      const ms = toMs(date, d.time, d.zone), utc = parts(ms, "UTC"), et = parts(ms, ET);
+      return `${longDay(et.date)}, ${clock(ms, ET)} ET (${utc.time} UTC${utc.date !== et.date ? ", " + longDay(utc.date).split(" ")[0] : ""})`;
+    });
+    preview.replaceChildren(el("strong", {}, dates.length > 1 ? `${dates.length} dates` : "On the calendar"), el("ul", {}, ...lines.map((l) => el("li", {}, l)), dates.length > 6 && el("li", {}, `and ${dates.length - 6} more`)),
+      ...clashes(d, dates, ignore).slice(0, 3).map((c) => el("div", { className: "mt-1" }, "Heads up: " + c)));
+  }
+  function submit(ev) {
+    ev.preventDefault();
+    const d = read(), bad = check(d);
+    Object.values(F).forEach((n) => { n.removeAttribute("aria-invalid"); n.classList.remove("is-invalid"); });
+    if (bad.length) {
+      bad.forEach(([k]) => { F[k].setAttribute("aria-invalid", "true"); F[k].classList.add("is-invalid"); });
+      errors.hidden = false; errors.replaceChildren(...bad.map(([, t]) => el("div", {}, t))); F[bad[0][0]].focus(); return;
+    }
+    d.youtube = youtubeId(d.youtube); d.zoom = zoomId(d.zoom);
+    const scope = chosenScope(f);
+    if (kind === "change" && !request && !changes(e, d).length) { errors.hidden = false; errors.replaceChildren("Nothing has changed yet."); return; }
+    if (request) { publish(kind, e, d, scope, `Requested by ${FROM[request.by]}, edited and approved by the Team`); request.state = "approved"; request.draft = d; request.scope = scope; request.reply = "Approved with changes."; say("Approved. The calendar is updated, and it's on the Share Updates list."); }
+    else if (now()) { publish(kind, e, d, scope, me()); say(isTeam() ? "The calendar is updated, and it's on the Share Updates list." : "The calendar is updated. The Team will see it on their Share Updates list."); }
+    else { ask("host", kind, e, d, scope, F.why.value.trim()); say("Sent to the Team. You can follow it in My Requests."); }
+    dialog.close(); draw();
+  }
+  refresh();
+  openDialog(f);
+}
+
+// ---------- Start ----------
+const tick = (id, text, on, change) => { const i = el("input", { type: "checkbox", className: "form-check-input", id, checked: on, onchange: () => { change(i.checked); draw(); } }); $("Badges").append(el("div", { className: "form-check" }, i, el("label", { className: "form-check-label", htmlFor: id }, text))); return i; };
+const boxes = [];
+tick("Signed-In", "Signed in", true, (on) => { signedIn = on; tab = "calendar"; boxes.forEach((b) => { b.disabled = !on; }); });
+Object.entries(BADGES).forEach(([k, t]) => boxes.push(tick("Badge-" + k, t, badges.has(k), (on) => { badges[on ? "add" : "delete"](k); filter = "all"; })));
+draw();
+})();
+</script>
+</body>
+</html>
