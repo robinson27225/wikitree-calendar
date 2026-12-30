@@ -16,7 +16,7 @@ Open `calendar-manager-mockup.html` in a browser. Tick any mix of badges at the 
 
 A Team-managed challenge, such as the marathons, the WikiTree Challenge, Question of the Week, or Connection Checkers, can only be changed by the WikiTree Team.
 
-Once a challenge has started, a new name or start date is pending until Aleš Trtnik reviews it, because its scores in WikiTree+ have to be moved at the same time.
+Once a challenge has started, a new name or start date is pending until Aleš Trtnik approves it, whoever asks for it. Aleš gets an alert, moves the scores in WikiTree+, and then approves the change. Anything else changed in the same edit is saved right away.
 
 These are only ideas until the real version is built. WikiTree itself would have to check them whenever something is saved.
 

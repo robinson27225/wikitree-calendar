@@ -69,7 +69,7 @@ main.has-calendar { min-height:0; padding-bottom:0; }
 </style>
 </head>
 <body>
-<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.33.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.34.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
   <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
 <header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
@@ -716,7 +716,7 @@ function requestCard(r) {
   if (stale) card.append(el("p", { className: "errors" }, "This event has changed since they asked. Use Edit first to check it."));
   if (r.kind !== "cancel" && !gone) clashes(d, r.kind === "add" ? repeatDates(d.date, d.repeat, Number(d.count)) : [d.date], [r.eventId]).slice(0, 3).forEach((c) => card.append(el("p", { className: "hint" }, "Heads up: " + c)));
   const approve = () => { publish(r.kind, e, d, r.scope, `Requested by ${FROM[r.by]}, approved by ${decider(r)}`); r.state = "approved"; say("Approved. The calendar is updated, and it's on the Share Updates list."); draw(); };
-  if (r.ales) card.append(el("p", { className: "hint" }, "Aleš approves this once the scores are moved in WikiTree+."));
+  if (r.ales) card.append(el("p", { className: "hint" }, "Aleš got an alert, and approves this once the scores are moved in WikiTree+. Then the calendar shows the change."));
   card.append(el("div", { className: "acts mt-2" }, !gone && !stale && small("Approve", name, approve, true), !gone && !r.ales && r.kind !== "cancel" && small("Edit first", name, () => openForm(r.kind, e, r)), small("Decline", name, () => openDecline(r))));
   return card;
 }
@@ -842,7 +842,7 @@ function openForm(kind, e, request) {
   const preview = el("div", { className: "preview wide", "aria-live": "polite" }), errors = el("div", { className: "errors", role: "alert", hidden: true });
   const f = el("form", { noValidate: true, oninput: refresh, onsubmit: submit },
     heading(request ? "Edit, then approve" : adding ? (types.some(direct) ? "Add an event" : "Ask for a new event") : (direct(v.type, v) ? "Edit " : "Ask for a change: ") + e.name), errors,
-    !adding && started(e) && el("p", { className: "why", id: "Started" }, el("strong", {}, "This challenge has started. "), "Its scores depend on its name and start date, so a change to either one goes to Aleš first. Anything else goes on the calendar right away."),
+    !adding && started(e) && el("p", { className: "why", id: "Started" }, el("strong", {}, "This challenge has started. "), "Its scores depend on its name and start date, so a change to either one waits for Aleš, who gets an alert. Anything else goes on the calendar right away."),
     el("div", { className: "grid" },
       types.length > 1 && adding ? field("type", "Kind of event", select(types.map((t) => [t, TYPES[t]]), v.type), "wide") : "",
       field("name", "Name", input("text", v.name), "wide"),
@@ -864,6 +864,9 @@ function openForm(kind, e, request) {
     el("div", { className: "foot" }, closer(), go));
 
   const forAles = (d) => kind === "change" && !request && movesScores(e, d);
+  // Only the name and dates wait for Aleš. A last day that moves with the start date waits with it.
+  const restOf = (d) => ({ ...d, name: e.name, date: e.date, lastDay: d.date === e.date ? d.lastDay : e.lastDay });
+  const hasRest = (d) => { const x = restOf(d); return Object.keys(e).some((k) => k in x && String(x[k]) !== String(e[k])); };
   function read() {
     const d = { ...v };
     Object.keys(F).forEach((k) => { if (k !== "why") d[k] = F[k].value.trim(); });
@@ -896,9 +899,9 @@ function openForm(kind, e, request) {
   }
   function refresh() {
     const d = read(), ch = d.type === "challenge", days = allDay(d.type);
-    go.textContent = request ? "Approve with changes" : forAles(d) ? "Send to Aleš" : !now() ? "Send request" : adding ? "Add to calendar" : "Save changes";
+    go.textContent = request ? "Approve with changes" : forAles(d) ? (hasRest(d) ? "Save and send to Aleš" : "Send to Aleš") : !now() ? "Send request" : adding ? "Add to calendar" : "Save changes";
     sent.hidden = isTeam() && !forAles(d);
-    sent.textContent = forAles(d) ? "This whole change waits for Aleš. The calendar shows the old details until then." : now() ? "This goes on the calendar right away." : "This goes to the Team to decide.";
+    sent.textContent = forAles(d) ? "Aleš gets an alert, moves the scores, and approves this. The calendar shows the old name and dates until then." + (hasRest(d) ? " Everything else you changed goes on the calendar right away." : "") : now() ? "This goes on the calendar right away." : "This goes to the Team to decide.";
     const show = { lastDay: days, time: !days, zone: !days, mins: !days, youtube: d.type === "livecast", zoom: d.type === "meeting", discord: d.type === "discord", channel: d.type === "discord", showFrom: d.reg === "none" || !d.teamManaged, why: !now(), teamManaged: ch && d.reg !== "teams" && d.tracking !== "WikiTree_Challenge", tracking: ch, reg: ch, regOpen: ch && d.reg !== "none", regClose: ch && d.reg !== "none", count: d.repeat !== "none" };
     Object.entries(show).forEach(([k, on]) => { if (F[k]) F[k].box.hidden = !on; });
     if (check({ ...d, name: d.name || "x", youtube: "", zoom: "", discord: "", channel: "", reg: "none" }).length) { preview.replaceChildren(el("span", { className: "hint" }, "Fill in the date and time to see how it will look.")); return; }
@@ -922,7 +925,13 @@ function openForm(kind, e, request) {
     const scope = chosenScope(f);
     if (kind === "change" && !request && !changes(e, d).length) { errors.hidden = false; errors.replaceChildren("Nothing has changed yet."); return; }
     if (request) { publish(kind, e, d, scope, `Requested by ${FROM[request.by]}, edited and approved by the Team`); request.state = "approved"; request.draft = d; request.scope = scope; request.reply = "Approved with changes."; say("Approved. The calendar is updated, and it's on the Share Updates list."); }
-    else if (forAles(d)) { ask(isTeam() ? "team" : "project", kind, e, d, scope, ""); say(isTeam() ? "Sent to Aleš. It's under Requests." : "Sent to Aleš. You can follow it in My Requests."); }
+    else if (forAles(d)) {
+      const rest = hasRest(d);
+      if (rest) publish(kind, e, restOf(d), scope, me());
+      const cur = events.find((x) => x.id === e.id);
+      ask(isTeam() ? "team" : "project", kind, cur, { ...formOf(cur), name: d.name, date: d.date, lastDay: d.lastDay }, scope, "");
+      say(`${rest ? "The name or date was sent to Aleš, and the rest is saved." : "Sent to Aleš."} Follow it under ${isTeam() ? "Requests" : "My Requests"}.`);
+    }
     else if (now()) { publish(kind, e, d, scope, me()); say(isTeam() ? "The calendar is updated, and it's on the Share Updates list." : "The calendar is updated. The Team will see it on their Share Updates list."); }
     else { ask(asker(), kind, e, d, scope, F.why.value.trim()); say("Sent to the Team. You can follow it in My Requests."); }
     dialog.close(); draw();
