@@ -69,7 +69,7 @@ main.has-calendar { min-height:0; padding-bottom:0; }
 </style>
 </head>
 <body>
-<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.28.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.29.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
   <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
 <header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
@@ -147,6 +147,9 @@ const isTeam = () => has("team");
 // What someone can do is everything any of their badges allows, worked out for each kind of event.
 // Only the Team changes a Team-managed challenge, whatever other badges someone has.
 const direct = (type, e) => isTeam() || (has("project") && type === "challenge" && !(e && e.teamManaged)); // no approval needed
+// Scores are kept under a challenge's name and start date, so once it starts only the Team can change those, and WikiTree+ has to be told.
+const started = (e) => !!e && e.type === "challenge" && e.date <= today;
+const movesScores = (a, b) => started(a) && !!b && (a.name !== b.name || a.date !== b.date);
 const mayAsk = (type) => has("host") && !allDay(type);
 const myTypes = () => Object.keys(TYPES).filter((t) => direct(t) || mayAsk(t));
 const me = () => (isTeam() ? "Team" : FROM.project);
@@ -185,6 +188,7 @@ seed({ name: "Genealogy Collaboration Hour", date: nextDay(2), time: "17:00", zo
 seed({ name: "Friday Date Night", date: nextDay(5, 5), time: "16:00", zoom: "00000000003", page: "Space:WikiTree_Friday_Date_Night", repeat: "two", count: 2 });
 seed({ name: "Tech Talk", date: nextDay(1, 20), time: "18:00", zoom: "00000000004", page: "Space:Tech_Talk_Zoom" });
 const month = addDays(today.slice(0, 8) + "01", 32).slice(0, 8) + "01", monthEnd = addDays(addDays(month, 32).slice(0, 8) + "01", -1);
+seed({ type: "challenge", name: "Connectors Challenge", date: today.slice(0, 8) + "01", lastDay: addDays(month, -1), page: "Space:Connectors_Challenge", tracking: "Unconnected" });
 seed({ type: "challenge", name: "Connectors Challenge", date: month, lastDay: monthEnd, page: "Space:Connectors_Challenge", tracking: "Unconnected" });
 seed({ type: "challenge", name: "Ohio Project Challenge", date: month, lastDay: monthEnd, page: "Project:Ohio", reg: "individual", regOpen: addDays(today, -3), regClose: monthEnd, owner: "You" });
 seed({ type: "challenge", name: "Connection Checkers", date: nextDay(2), lastDay: addDays(nextDay(2), 6), page: "Help:Connection_Checkers", teamManaged: "1" });
@@ -543,7 +547,7 @@ function publish(kind, target, draft, scope, who) {
   const what = { add: "Added", change: "Changed", cancel: "Cancelled" }[kind], more = after.length > 1 ? ` (${after.length} dates)` : "";
   const entry = { id: nextId++, what: `${what} ${after[0].name}${more}`, who, before, after, undone: false };
   log.unshift(entry);
-  tell.unshift({ id: entry.id, what: entry.what, detail: kind === "change" ? changes(before[0], after[0]).map(([l, a, b]) => `${l}: ${a} → ${b}`).join(". ") : whenText(after[0]) + (isHidden(after[0]) ? `. Hidden until ${longDay(showsOn(after[0]))}, so don't share it yet` : ""), keeper: false, social: false });
+  tell.unshift({ id: entry.id, what: entry.what, detail: kind === "change" ? changes(before[0], after[0]).map(([l, a, b]) => `${l}: ${a} → ${b}`).join(". ") : whenText(after[0]) + (isHidden(after[0]) ? `. Hidden until ${longDay(showsOn(after[0]))}, so don't share it yet` : ""), keeper: false, social: false, ...(before.some((b, i) => b.tracking && movesScores(b, after[i])) ? { tracker: false } : {}) });
 }
 function undo(entry) {
   const ids = entry.after.map((e) => e.id);
@@ -551,8 +555,8 @@ function undo(entry) {
   entry.undone = true;
   const t = tell.find((x) => x.id === entry.id);
   // If nobody was told yet, there is nothing to correct.
-  if (t && !t.keeper && !t.social) tell = tell.filter((x) => x !== t);
-  else tell.unshift({ id: nextId++, what: "Undone: " + entry.what, detail: "Tell them it's back to how it was.", keeper: false, social: false });
+  if (t && !t.keeper && !t.social && !t.tracker) tell = tell.filter((x) => x !== t);
+  else tell.unshift({ id: nextId++, what: "Undone: " + entry.what, detail: "Tell them it's back to how it was.", keeper: false, social: false, ...(t && "tracker" in t ? { tracker: false } : {}) });
   say("Undone.");
   draw();
 }
@@ -591,11 +595,10 @@ function say(text) { $("Said").textContent = text; clearTimeout(sayTimer); sayTi
 // ---------- What visitors see: the real WikiTree Calendar page, given these events in the same form as its usual feed ----------
 function feed() {
   const at = (ms) => { const p = parts(ms, "UTC"); return [p.date, p.time + ":00.000"]; };
-  // A few events that are over or already running, as the real page has.
-  const lastSaturday = addDays(nextDay(6), -7), firstOfMonth = today.slice(0, 8) + "01";
+  // An event that is over, as the real page has.
+  const lastSaturday = addDays(nextDay(6), -7);
   const extra = [
-    { ...blank(), status: "on", type: "livecast", name: "Saturday Roundup", date: lastSaturday, time: "10:00", mins: 120, youtube: "SampleVid00", page: "Space:Saturday_Roundup" },
-    { ...blank(), status: "on", type: "challenge", name: "Connectors Challenge", date: firstOfMonth, lastDay: addDays(month, -1), page: "Space:Connectors_Challenge", tracking: "Unconnected" }
+    { ...blank(), status: "on", type: "livecast", name: "Saturday Roundup", date: lastSaturday, time: "10:00", mins: 120, youtube: "SampleVid00", page: "Space:Saturday_Roundup" }
   ];
   return { activeChallenges: [...extra, ...events.filter((e) => !isHidden(e))].map((e) => {
     const off = e.status === "cancelled", raw = { name: (off ? "Cancelled: " : "") + e.name, page: e.page, g2g: (/(\d{4,})/.exec(e.g2g) || [""])[0] };
@@ -617,12 +620,13 @@ function showVisitor() {
   frame.srcdoc = JSON.parse($("Calendar-Page").textContent);
 }
 
+const told = (t) => t.keeper && t.social && t.tracker !== false;
 const waiting = () => requests.filter((r) => r.state === "waiting");
 function draw() {
   $("Top").hidden = $("Manager").hidden = !signedIn;
   $("Visitor").hidden = signedIn && tab !== "calendar";
   if (!signedIn) { showVisitor(); return; }
-  const left = tell.filter((t) => !t.keeper || !t.social).length;
+  const left = tell.filter((t) => !told(t)).length;
   const team = isTeam(), tabs = [
     ["calendar", "Calendar"],
     (team || has("project") || has("host")) && ["events", "Events"],
@@ -717,12 +721,12 @@ function viewRequests() {
 function viewTell() {
   const box = (t, key, name) => { const i = el("input", { type: "checkbox", className: "form-check-input", id: key + t.id, checked: t[key], onchange: () => { t[key] = i.checked; draw(); $(key + t.id).focus(); } }); return el("div", { className: "form-check" }, i, el("label", { className: "form-check-label", htmlFor: key + t.id }, name)); };
   return [el("h2", { className: "mb-2" }, "Share Updates"), el("p", { className: "hint" }, "Each change lands here, so Conference Keeper and social media don't get missed. Tick each one when it's done."),
-    tell.length ? el("ul", { className: "list" }, ...tell.map((t) => el("li", {}, el("div", { className: "name" }, t.what, t.keeper && t.social ? el("span", { className: "tag" }, "Done") : ""), el("div", { className: "hint" }, t.detail), el("div", { className: "acts mt-2", role: "group", "aria-label": t.what }, box(t, "keeper", "Conference Keeper"), box(t, "social", "Social media"))))) : el("p", {}, "Nothing to share yet. Approve a request or edit an event to see how this works.")];
+    tell.length ? el("ul", { className: "list" }, ...tell.map((t) => el("li", {}, el("div", { className: "name" }, t.what, told(t) ? el("span", { className: "tag" }, "Done") : ""), el("div", { className: "hint" }, t.detail), el("div", { className: "acts mt-2", role: "group", "aria-label": t.what }, box(t, "keeper", "Conference Keeper"), box(t, "social", "Social media"), "tracker" in t && box(t, "tracker", "WikiTree+, so the scores are kept"))))) : el("p", {}, "Nothing to share yet. Approve a request or edit an event to see how this works.")];
 }
 function viewHistory() {
   const list = log.filter((l) => isTeam() || (l.after[0].type === "challenge" && !l.after.some(isHidden)));
   return [el("h2", { className: "mb-2" }, "History"), el("p", { className: "hint" }, isTeam() ? "Every change, with the newest first. Anyone on the Team can undo one." : "Every change to a challenge, with the newest first. You can undo one if it was a mistake, unless the challenge is marked Team-managed."),
-    list.length ? el("ul", { className: "list" }, ...list.map((l) => el("li", { className: "bar" }, el("div", {}, el("span", { className: "name" }, l.what), l.undone ? el("span", { className: "tag" }, "Undone") : "", el("div", { className: "hint" }, l.who)), !isTeam() && [...l.before, ...l.after].some((x) => x.teamManaged) ? el("span", { className: "hint" }, "Team-managed") : canUndo(l) ? small("Undo", l.what, () => undo(l)) : l.undone ? "" : el("span", { className: "hint" }, "Undo the newer change first")))) : el("p", {}, "No changes yet.")];
+    list.length ? el("ul", { className: "list" }, ...list.map((l) => el("li", { className: "bar" }, el("div", {}, el("span", { className: "name" }, l.what), l.undone ? el("span", { className: "tag" }, "Undone") : "", el("div", { className: "hint" }, l.who)), !isTeam() && [...l.before, ...l.after].some((x) => x.teamManaged) ? el("span", { className: "hint" }, "Team-managed") : !isTeam() && l.before.some((b, i) => movesScores(b, l.after[i])) ? el("span", { className: "hint" }, "Started, so only the Team can undo this") : canUndo(l) ? small("Undo", l.what, () => undo(l)) : l.undone ? "" : el("span", { className: "hint" }, "Undo the newer change first")))) : el("p", {}, "No changes yet.")];
 }
 // Everyone signed in gets help for what their own badges let them do.
 function viewHelp() {
@@ -758,12 +762,13 @@ function viewHelp() {
     topic(has("project") && !team, "Adding and changing challenges",
       "On Events, you can add, edit, or cancel challenges. Changes go on the calendar right away.",
       "To take sign-ups, choose \"Let members register\" and the dates it opens and closes. See who has registered under Registration.",
+      "Once a challenge starts, only the Team can change its name or start date, because its scores depend on them.",
       "Challenges marked Team-managed can only be changed by the Team.",
       "Made a mistake? Undo it in History."),
     topic(team, "Running the calendar",
       "Events: add, edit, or cancel anything. To add dates early, choose \"Hide until\". Choose \"Hidden for now\" in the list to see them.",
       "Requests: approve, edit, or decline what hosts ask for.",
-      "Share Updates: tick off Conference Keeper and social media after each change.",
+      "Share Updates: tick off Conference Keeper and social media after each change. If a challenge that has started gets a new name or start date, tell WikiTree+ too, so it keeps its scores.",
       "History: see every change, and undo one if you need to."),
     topic(team, "Running the marathons and the WikiTree Challenge",
       "Registration: put people on teams, move them, or add someone.",
@@ -828,6 +833,7 @@ function openForm(kind, e, request) {
   const preview = el("div", { className: "preview wide", "aria-live": "polite" }), errors = el("div", { className: "errors", role: "alert", hidden: true });
   const f = el("form", { noValidate: true, oninput: refresh, onsubmit: submit },
     heading(request ? "Edit, then approve" : adding ? (types.some(direct) ? "Add an event" : "Ask for a new event") : (direct(v.type, v) ? "Edit " : "Ask for a change: ") + e.name), errors,
+    !adding && started(e) && el("p", { className: "why", id: "Started" }, el("strong", {}, "This challenge has started. "), isTeam() ? "Changing its name or start date loses its scores unless WikiTree+ is updated too. If you change either one, it goes on Share Updates." : "Its scores depend on its name and start date, so only the Team can change those. You can change everything else."),
     el("div", { className: "grid" },
       types.length > 1 && adding ? field("type", "Kind of event", select(types.map((t) => [t, TYPES[t]]), v.type), "wide") : "",
       field("name", "Name", input("text", v.name), "wide"),
@@ -908,6 +914,7 @@ function openForm(kind, e, request) {
     else { ask("host", kind, e, d, scope, F.why.value.trim()); say("Sent to the Team. You can follow it in My Requests."); }
     dialog.close(); draw();
   }
+  if (!adding && started(e)) ["name", "date"].forEach((k) => { F[k].disabled = !isTeam(); F[k].setAttribute("aria-describedby", "Started"); });
   refresh();
   openDialog(f);
 }

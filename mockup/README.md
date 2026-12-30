@@ -16,6 +16,8 @@ Open `calendar-manager-mockup.html` in a browser. Tick any mix of badges at the 
 
 A Team-managed challenge, such as the marathons, the WikiTree Challenge, Question of the Week, or Connection Checkers, can only be changed by the WikiTree Team.
 
+Once a challenge has started, only the WikiTree Team can change its name or start date, because its scores depend on them. WikiTree+ has to be told so it can keep the scores.
+
 These are only ideas until the real version is built. WikiTree itself would have to check them whenever something is saved.
 
 ## Files
