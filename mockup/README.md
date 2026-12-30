@@ -21,6 +21,7 @@ Once a challenge has started, a new name or start date is pending until Aleš Tr
 These are only ideas until the real version is built. WikiTree itself would have to check them whenever something is saved.
 
 ## Files
+- `what-to-store-and-who-can-change-it.md`: [what WikiTree would need to store, and who can change it](what-to-store-and-who-can-change-it.md)
 - `calendar-manager-mockup.html`: the finished page, in one file
 - `source/mockup.src.html`: the page to edit
 - `source/build.py`: puts the calendar page and its pictures into the mockup. Run `python3 -I mockup/source/build.py` after editing.
