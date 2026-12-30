@@ -69,7 +69,7 @@ main.has-calendar { min-height:0; padding-bottom:0; }
 </style>
 </head>
 <body>
-<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.32.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.33.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
   <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
 <header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
@@ -215,7 +215,7 @@ const mineToo = (r) => (r.by === "host" && has("host")) || (r.by === "project" &
 {
   const f = find("Tech Talk");
   ask("host", "change", f, { ...formOf(f), date: addDays(f.date, 7) }, "one", "Our host is away that week.");
-  ask("host", "add", null, { ...blank(), type: "discord", name: "Disco(rd) Party", date: nextDay(4, 5), time: "15:00", discord: "https://discord.gg/sample", channel: "#current-research-party" }, "one", "We'd like to add this one to the calendar.");
+  ask("host", "add", null, { ...blank(), type: "discord", name: "Disco(rd) Party", date: nextDay(4, 5), time: "20:00", zone: "Europe/London", discord: "https://discord.gg/sample", channel: "#current-research-party" }, "one", "We'd like to add this one to the calendar.");
   const r = events.filter((e) => e.name === "Saturday Roundup")[1];
   ask("host", "change", r, { ...formOf(r), youtube: "SampleVid02" }, "one", "The livecast is set up on YouTube now.");
 }
@@ -562,10 +562,17 @@ function undo(entry) {
 // An older change can't be undone on top of a newer one to the same event.
 const canUndo = (entry) => !entry.undone && !log.slice(0, log.indexOf(entry)).some((l) => !l.undone && l.after.some((a) => entry.after.some((b) => a.id === b.id)));
 
+const zoneText = (z) => z.split("/").pop().replace(/_/g, " ") + " time";
+// The time as it was entered, then what that is in ET and UTC. A day is named when it isn't the same day there.
+function timeText(ms, zone) {
+  const own = parts(ms, zone).date;
+  const at = (z) => { const p = parts(ms, z); return (z === "UTC" ? p.time + " UTC" : clock(ms, z) + " " + (z === ET ? "ET" : zoneText(z))) + (p.date === own ? "" : " " + longDay(p.date).split(" ")[0]); };
+  return `${longDay(own)}, ${at(zone)} (${[ET, "UTC"].filter((z) => z !== zone).map(at).join(", ")})`;
+}
 function whenText(e) {
   if (allDay(e.type)) return longDay(e.date) + " to " + longDay(e.lastDay);
   const ms = toMs(e.date, e.time, e.zone);
-  return `${longDay(parts(ms, ET).date)}, ${clock(ms, ET)} ET, ${lengthText(e.mins)}`;
+  return `${timeText(ms, e.zone)}, ${lengthText(e.mins)}`;
 }
 const LED = { "": "The Team, Project Leaders, and Coordinators", 1: "Only the Team (Team-managed)" };
 const TRACK = { All: "All contributions", WikiTree_Challenge: "WikiTree Challenge", Unsourced: "Unsourced profiles", Unconnected: "Unconnected profiles", Suggestions: "Suggestions", "": "No scoreboard" };
@@ -657,7 +664,7 @@ function viewEvents() {
   pick.setAttribute("aria-label", "Show");
   const list = events.filter((e) => (isTeam() || !isHidden(e)) && (filter === "all" || (filter === "hidden" ? isHidden(e) : e.type === filter))).sort((a, b) => startOf(a) - startOf(b) || a.name.localeCompare(b.name));
   const out = [el("div", { className: "bar" }, el("h2", {}, "Events"), el("div", { className: "acts" }, pick, types.length && button(straight ? "Add an event" : "Ask for a new event", () => openForm("add"), true)))];
-  out.push(el("p", { className: "hint" }, canText(), " Times are Eastern (ET)."));
+  out.push(el("p", { className: "hint" }, canText(), " Times are Eastern (ET), with UTC below. An event entered in another time zone shows that time too."));
   let last = "";
   list.forEach((e) => {
     const day = allDay(e.type) ? e.date : parts(startOf(e), ET).date;
@@ -672,11 +679,12 @@ function eventRow(e) {
   const pending = waiting().some((r) => r.eventId === e.id && (isTeam() || has("host") || has("project")));
   const ms = startOf(e);
   return el("div", { className: "row-e" + (off ? " off" : "") },
-    el("div", { className: "when" }, allDay(e.type) ? "All day" : clock(ms, ET), el("small", {}, allDay(e.type) ? "to " + longDay(e.lastDay).split(" ").slice(1, 3).join(" ") : "to " + clock(ms + e.mins * 60000, ET))),
+    el("div", { className: "when" }, allDay(e.type) ? "All day" : clock(ms, ET), el("small", {}, allDay(e.type) ? "to " + longDay(e.lastDay).split(" ").slice(1, 3).join(" ") : "to " + clock(ms + e.mins * 60000, ET)), !allDay(e.type) && el("small", {}, parts(ms, "UTC").time + " UTC")),
     el("div", {}, el("span", { className: "name" }, e.name), el("span", { className: "tag" }, TYPES[e.type]), e.teamManaged && el("span", { className: "tag" }, "Team-managed"), isHidden(e) && el("span", { className: "tag warn" }, "Hidden until " + longDay(showsOn(e))), off && el("span", { className: "tag bad" }, "Cancelled"), pending && el("span", { className: "tag warn" }, "Pending"),
       mine && !off && e.type === "livecast" && !e.youtube && el("span", { className: "tag warn" }, "Needs a YouTube link"),
       mine && !off && e.type === "meeting" && !e.zoom && el("span", { className: "tag warn" }, "Needs a Zoom meeting ID"),
       mine && !off && e.type === "discord" && !e.discord && el("span", { className: "tag warn" }, "Needs a Discord link"),
+      !allDay(e.type) && ![ET, "UTC"].includes(e.zone) && el("div", { className: "hint" }, "Entered as " + timeText(ms, e.zone)),
       el("div", { className: "hint" }, e.page.replace(/_/g, " "))),
     mine && !off ? el("div", { className: "acts" }, small(direct(e.type, e) ? "Edit" : "Ask for a change", `${e.name}, ${longDay(e.date)}`, () => openForm("change", e)), small(direct(e.type, e) ? "Cancel event" : "Ask to cancel", `${e.name}, ${longDay(e.date)}`, () => openCancel(e))) : null);
 }
@@ -827,7 +835,7 @@ function openForm(kind, e, request) {
   const select = (pairs, value) => { const s = el("select", { className: "form-select" }, ...pairs.map(([k, t]) => new Option(t, k))); s.value = value; return s; };
   const zones = [[ET, "Eastern (ET)"], ["UTC", "UTC / GMT"]];
   if (![ET, "UTC"].includes(MINE)) zones.unshift([MINE, "My time (" + MINE.split("/").pop().replace(/_/g, " ") + ")"]);
-  if (!zones.some(([z]) => z === v.zone)) zones.push([v.zone, v.zone.replace(/_/g, " ")]);
+  if (!zones.some(([z]) => z === v.zone)) zones.unshift([v.zone, zoneText(v.zone) + (request ? " (as requested)" : " (as entered)")]);
   const lengths = [30, 60, 90, 120, 180].map((m) => [String(m), lengthText(m)]);
 
   const sent = el("div", { className: "hint wide" }), go = el("button", { type: "submit", className: "btn btn-main" });
@@ -897,8 +905,7 @@ function openForm(kind, e, request) {
     const dates = repeatDates(d.date, d.repeat, Number(d.count)), ignore = e ? [e.id] : [];
     const lines = dates.slice(0, 6).map((date) => {
       if (days) return whenText({ ...d, date, lastDay: addDays(date, daysBetween(d.date, d.lastDay)) });
-      const ms = toMs(date, d.time, d.zone), utc = parts(ms, "UTC"), et = parts(ms, ET);
-      return `${longDay(et.date)}, ${clock(ms, ET)} ET (${utc.time} UTC${utc.date !== et.date ? ", " + longDay(utc.date).split(" ")[0] : ""})`;
+      return timeText(toMs(date, d.time, d.zone), d.zone);
     });
     preview.replaceChildren(el("strong", {}, dates.length > 1 ? `${dates.length} dates` : "On the calendar"), el("ul", {}, ...lines.map((l) => el("li", {}, l)), dates.length > 6 && el("li", {}, `and ${dates.length - 6} more`)),
       ...clashes(d, dates, ignore).slice(0, 3).map((c) => el("div", { className: "mt-1" }, "Heads up: " + c)));
