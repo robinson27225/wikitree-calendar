@@ -69,7 +69,7 @@ main.has-calendar { min-height:0; padding-bottom:0; }
 </style>
 </head>
 <body>
-<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.30.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
+<div class="mock"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>Mockup v0.0.31.</strong> The dates for the marathons, the WikiTree Challenge, and RootsTech are real. The WikiTree Days dates, people registered, captains, hosts, links, and requests are made up. Nothing is saved or sent. Reload the page to start over.</div>
   <fieldset id="Badges" class="badges"><legend>Try it with any mix of badges</legend></fieldset></div></div>
 <header class="top" id="Top"><div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-3">
   <div class="d-flex align-items-center gap-3"><img src="@@LOGO@@" alt="WikiTree" width="60" height="60"><h1>WikiTree Calendar</h1></div>
@@ -162,7 +162,7 @@ function canText() {
 
 // ---------- Sample data ----------
 let events = [], requests = [], log = [], tell = [];
-const blank = () => ({ type: "meeting", name: "", date: "", time: "", mins: 60, zone: ET, lastDay: "", repeat: "none", count: 4, youtube: "", zoom: "", discord: "", page: "", g2g: "", tracking: "All", reg: "none", regOpen: "", regClose: "", teamManaged: "", showFrom: "", owner: "" });
+const blank = () => ({ type: "meeting", name: "", date: "", time: "", mins: 60, zone: ET, lastDay: "", repeat: "none", count: 4, youtube: "", zoom: "", discord: "", channel: "", page: "", g2g: "", tracking: "All", reg: "none", regOpen: "", regClose: "", teamManaged: "", showFrom: "", owner: "" });
 // Dates can be added long before they are announced. Until then only the Team sees them, and WikiTree leaves them out for everyone else.
 // A Team-managed event with registration shows once registration opens. Other challenges show right away, and members can register from the opening date.
 const showsOn = (e) => (e.reg !== "none" && e.teamManaged ? e.regOpen : e.showFrom) || "";
@@ -203,7 +203,7 @@ seed({ type: "challenge", name: "WikiTree Challenge 2027-1: Mark Burdack", date:
 // WikiTree Days and RootsTech are ordinary livecasts, Zoom meetings, and Discord events.
 [["livecast", "Live from RootsTech", "2027-03-04", "15:00", 60, "Help:LiveCasts"], ["livecast", "Saturday Roundup: RootsTech Edition", "2027-03-06", "10:00", 120, "Space:Saturday_Roundup"]]
   .forEach(([type, name, date, time, mins, page]) => seed({ type, name, date, time, mins, page, showFrom: "2027-02-01" }));
-[["livecast", "WikiTree Days: Saturday Kickoff", "09:00", {}], ["meeting", "WikiTree Days: Chill & Chat", "11:00", { zoom: "00000000005" }], ["discord", "WikiTree Days: Disco(rd) Party", "20:00", { discord: "#wikitree-days" }]]
+[["livecast", "WikiTree Days: Saturday Kickoff", "09:00", {}], ["meeting", "WikiTree Days: Chill & Chat", "11:00", { zoom: "00000000005" }], ["discord", "WikiTree Days: Disco(rd) Party", "20:00", { discord: "https://discord.gg/sample-days", channel: "#wikitree-days" }]]
   .forEach(([type, name, time, link]) => seed({ type, name, date: "2027-11-06", time, page: "Help:WikiTree_Days", showFrom: "2027-10-04", ...link }));
 
 const find = (name) => events.find((e) => e.name === name);
@@ -214,7 +214,7 @@ const mineToo = (r) => (r.by === "host" && has("host")) || (r.by === "project" &
 {
   const f = find("Tech Talk");
   ask("host", "change", f, { ...formOf(f), date: addDays(f.date, 7) }, "one", "Our host is away that week.");
-  ask("host", "add", null, { ...blank(), type: "discord", name: "Disco(rd) Party", date: nextDay(4, 5), time: "15:00", discord: "#current-research-party" }, "one", "We'd like to add this one to the calendar.");
+  ask("host", "add", null, { ...blank(), type: "discord", name: "Disco(rd) Party", date: nextDay(4, 5), time: "15:00", discord: "https://discord.gg/sample", channel: "#current-research-party" }, "one", "We'd like to add this one to the calendar.");
   const r = events.filter((e) => e.name === "Saturday Roundup")[1];
   ask("host", "change", r, { ...formOf(r), youtube: "SampleVid02" }, "one", "The livecast is set up on YouTube now.");
 }
@@ -569,7 +569,7 @@ function whenText(e) {
 const LED = { "": "The Team, Project Leaders, and Coordinators", 1: "Only the Team (Team-managed)" };
 const TRACK = { All: "All contributions", WikiTree_Challenge: "WikiTree Challenge", Unsourced: "Unsourced profiles", Unconnected: "Unconnected profiles", Suggestions: "Suggestions", "": "No scoreboard" };
 function changes(a, b) {
-  const rows = [["Name", a.name, b.name], ["When", whenText(a), whenText(b)], ["YouTube", a.youtube, b.youtube], ["Zoom", a.zoom, b.zoom], ["Discord", a.discord, b.discord], ["WikiTree page", a.page, b.page], ["G2G post", a.g2g, b.g2g], ["Scoreboard", a.type === "challenge" ? TRACK[a.tracking] : "", b.type === "challenge" ? TRACK[b.tracking] : ""], ["Registration", regText(a), regText(b)], ["Shows from", a.showFrom && longDay(a.showFrom), b.showFrom && longDay(b.showFrom)], ["Who can change it", a.type === "challenge" ? LED[a.teamManaged] : "", b.type === "challenge" ? LED[b.teamManaged] : ""]];
+  const rows = [["Name", a.name, b.name], ["When", whenText(a), whenText(b)], ["YouTube", a.youtube, b.youtube], ["Zoom", a.zoom, b.zoom], ["Discord", a.discord, b.discord], ["Discord channel", a.channel, b.channel], ["WikiTree page", a.page, b.page], ["G2G post", a.g2g, b.g2g], ["Scoreboard", a.type === "challenge" ? TRACK[a.tracking] : "", b.type === "challenge" ? TRACK[b.tracking] : ""], ["Registration", regText(a), regText(b)], ["Shows from", a.showFrom && longDay(a.showFrom), b.showFrom && longDay(b.showFrom)], ["Who can change it", a.type === "challenge" ? LED[a.teamManaged] : "", b.type === "challenge" ? LED[b.teamManaged] : ""]];
   return rows.filter(([, x, y]) => x !== y).map(([l, x, y]) => [l, x || "None", y || "None"]);
 }
 function clashes(d, dates, ignore) {
@@ -602,7 +602,7 @@ function feed() {
     const off = e.status === "cancelled", raw = { name: (off ? "Cancelled: " : "") + e.name, page: e.page, g2g: (/(\d{4,})/.exec(e.g2g) || [""])[0] };
     if (allDay(e.type)) return { ...raw, startDate: e.date, endDate: addDays(e.lastDay, 1), length: daysBetween(e.date, e.lastDay) + 1 + " days", tracking: off ? "" : e.tracking };
     const s = startOf(e), [startDate, startTime] = at(s), [endDate, endTime] = at(s + e.mins * 60000);
-    const fsp = off ? "" : e.youtube ? `{{YouTube|${e.youtube}}}` : e.zoom ? (/^\d+$/.test(e.zoom) ? `{{Zoom|${e.zoom}}}` : `[${e.zoom}]`) : e.discord ? `${e.discord} on Discord` : "";
+    const fsp = off ? "" : e.youtube ? `{{YouTube|${e.youtube}}}` : e.zoom ? (/^\d+$/.test(e.zoom) ? `{{Zoom|${e.zoom}}}` : `[${e.zoom}]`) : e.discord ? `[${e.discord} ${e.channel || "Join on Discord"}]` : "";
     return { ...raw, startDate, startTime, endDate, endTime, length: e.mins + " minutes", fsp };
   }) };
 }
@@ -675,7 +675,7 @@ function eventRow(e) {
     el("div", {}, el("span", { className: "name" }, e.name), el("span", { className: "tag" }, TYPES[e.type]), e.teamManaged && el("span", { className: "tag" }, "Team-managed"), isHidden(e) && el("span", { className: "tag warn" }, "Hidden until " + longDay(showsOn(e))), off && el("span", { className: "tag bad" }, "Cancelled"), pending && el("span", { className: "tag warn" }, "Pending"),
       mine && !off && e.type === "livecast" && !e.youtube && el("span", { className: "tag warn" }, "Needs a YouTube link"),
       mine && !off && e.type === "meeting" && !e.zoom && el("span", { className: "tag warn" }, "Needs a Zoom meeting ID"),
-      mine && !off && e.type === "discord" && !e.discord && el("span", { className: "tag warn" }, "Needs a Discord channel"),
+      mine && !off && e.type === "discord" && !e.discord && el("span", { className: "tag warn" }, "Needs a Discord link"),
       el("div", { className: "hint" }, e.page.replace(/_/g, " "))),
     mine && !off ? el("div", { className: "acts" }, small(direct(e.type, e) ? "Edit" : "Ask for a change", `${e.name}, ${longDay(e.date)}`, () => openForm("change", e)), small(direct(e.type, e) ? "Cancel event" : "Ask to cancel", `${e.name}, ${longDay(e.date)}`, () => openCancel(e))) : null);
 }
@@ -842,7 +842,8 @@ function openForm(kind, e, request) {
       adding ? field("repeat", "Repeats", select(Object.entries(REPEAT), v.repeat)) : "", adding ? field("count", "How many dates", input("number", v.count, { min: "2", max: "52" })) : "",
       field("youtube", "YouTube link", input("text", v.youtube), "wide", "Leave blank if it isn't set up yet. Each date needs its own link."),
       field("zoom", "Zoom link or meeting ID", input("text", v.zoom), "wide", "Paste the full link if it has a passcode. Leave blank if it isn't set up yet."),
-      field("discord", "Discord channel", input("text", v.discord, { placeholder: "#current-research-party" }), "wide", "Leave blank if it isn't set up yet."),
+      field("discord", "Discord link", input("text", v.discord), "wide", "Leave blank if it isn't set up yet."),
+      field("channel", "Discord channel name", input("text", v.channel, { placeholder: "#current-research-party" }), "wide", "People see this as the link's text."),
       isTeam() ? field("showFrom", "Hide until (optional)", input("date", v.showFrom), "wide", "Leave blank to show it right away. Until then, only the Team can see it.") : "",
       field("tracking", "Scoreboard counts", select(Object.entries(TRACK).filter(([k]) => isTeam() || k !== "WikiTree_Challenge"), v.tracking), "wide"),
       isTeam() ? field("reg", "Registration", select(Object.entries(REG), v.reg), "wide", "Choosing teams is for the marathons.") : types.some(direct) ? field("reg", "Let members register", select(Object.entries(ASK_REG), v.reg), "wide", "Members register themselves. You'll see their names and WikiTree IDs, but not their email addresses.") : "",
@@ -858,8 +859,8 @@ function openForm(kind, e, request) {
     const d = { ...v };
     Object.keys(F).forEach((k) => { if (k !== "why") d[k] = F[k].value.trim(); });
     d.mins = Number(d.mins);
-    if (d.type === "g2g") { d.time = d.youtube = d.zoom = d.discord = d.tracking = ""; d.reg = "none"; d.teamManaged = "1"; } // only the Team adds these
-    else if (d.type === "challenge") { d.time = ""; d.youtube = d.zoom = d.discord = ""; } else { d.lastDay = ""; d.reg = "none"; d.teamManaged = ""; [["livecast", "youtube"], ["meeting", "zoom"], ["discord", "discord"]].forEach(([t, k]) => { if (d.type !== t) d[k] = ""; }); }
+    if (d.type === "g2g") { d.time = d.youtube = d.zoom = d.discord = d.channel = d.tracking = ""; d.reg = "none"; d.teamManaged = "1"; } // only the Team adds these
+    else if (d.type === "challenge") { d.time = ""; d.youtube = d.zoom = d.discord = d.channel = ""; } else { d.lastDay = ""; d.reg = "none"; d.teamManaged = ""; [["livecast", "youtube"], ["meeting", "zoom"], ["discord", "discord"], ["discord", "channel"]].forEach(([t, k]) => { if (d.type !== t) d[k] = ""; }); }
     if (d.reg === "none") d.regOpen = d.regClose = "";
     if (d.type === "challenge" && (d.reg === "teams" || d.tracking === "WikiTree_Challenge")) d.teamManaged = "1"; // the marathons and the WikiTree Challenge
     if (d.reg !== "none" && d.teamManaged) d.showFrom = "";
@@ -873,7 +874,8 @@ function openForm(kind, e, request) {
     else if (!d.time) bad.push(["time", "Choose a start time."]);
     if (d.youtube && !youtubeId(d.youtube)) bad.push(["youtube", "That doesn't look like a YouTube link."]);
     if (d.zoom && !zoomId(d.zoom)) bad.push(["zoom", "That doesn't look like a Zoom link or meeting ID."]);
-    if (d.discord && !/^#?[^\s#/:]+$/.test(d.discord)) bad.push(["discord", "Enter the channel's name, such as #current-research-party."]);
+    if (d.discord && !/^https:\/\/(www\.)?discord\.(gg|com)\/\S+$/.test(d.discord)) bad.push(["discord", "That doesn't look like a Discord link."]);
+    if (d.channel && !/^#?[^\s#/:[\]]+$/.test(d.channel)) bad.push(["channel", "Enter the channel's name, such as #current-research-party."]);
     if (d.repeat !== "none" && !(Number.isInteger(Number(d.count)) && d.count >= 2 && d.count <= 52)) bad.push(["count", "Choose between 2 and 52 dates."]);
     if (d.reg !== "none") {
       if (!d.regOpen) bad.push(["regOpen", "Choose when registration opens."]);
@@ -888,9 +890,9 @@ function openForm(kind, e, request) {
     go.textContent = request ? "Approve with changes" : forAles(d) ? "Send to Aleš" : !now() ? "Send request" : adding ? "Add to calendar" : "Save changes";
     sent.hidden = isTeam() && !forAles(d);
     sent.textContent = forAles(d) ? "This whole change waits for Aleš. The calendar shows the old details until then." : now() ? "This goes on the calendar right away." : "This goes to the Team to decide.";
-    const show = { lastDay: days, time: !days, zone: !days, mins: !days, youtube: d.type === "livecast", zoom: d.type === "meeting", discord: d.type === "discord", showFrom: d.reg === "none" || !d.teamManaged, why: !now(), teamManaged: ch && d.reg !== "teams" && d.tracking !== "WikiTree_Challenge", tracking: ch, reg: ch, regOpen: ch && d.reg !== "none", regClose: ch && d.reg !== "none", count: d.repeat !== "none" };
+    const show = { lastDay: days, time: !days, zone: !days, mins: !days, youtube: d.type === "livecast", zoom: d.type === "meeting", discord: d.type === "discord", channel: d.type === "discord", showFrom: d.reg === "none" || !d.teamManaged, why: !now(), teamManaged: ch && d.reg !== "teams" && d.tracking !== "WikiTree_Challenge", tracking: ch, reg: ch, regOpen: ch && d.reg !== "none", regClose: ch && d.reg !== "none", count: d.repeat !== "none" };
     Object.entries(show).forEach(([k, on]) => { if (F[k]) F[k].box.hidden = !on; });
-    if (check({ ...d, name: d.name || "x", youtube: "", zoom: "", discord: "", reg: "none" }).length) { preview.replaceChildren(el("span", { className: "hint" }, "Fill in the date and time to see how it will look.")); return; }
+    if (check({ ...d, name: d.name || "x", youtube: "", zoom: "", discord: "", channel: "", reg: "none" }).length) { preview.replaceChildren(el("span", { className: "hint" }, "Fill in the date and time to see how it will look.")); return; }
     const dates = repeatDates(d.date, d.repeat, Number(d.count)), ignore = e ? [e.id] : [];
     const lines = dates.slice(0, 6).map((date) => {
       if (days) return whenText({ ...d, date, lastDay: addDays(date, daysBetween(d.date, d.lastDay)) });
@@ -908,7 +910,7 @@ function openForm(kind, e, request) {
       bad.forEach(([k]) => { F[k].setAttribute("aria-invalid", "true"); F[k].classList.add("is-invalid"); });
       errors.hidden = false; errors.replaceChildren(...bad.map(([, t]) => el("div", {}, t))); F[bad[0][0]].focus(); return;
     }
-    d.youtube = youtubeId(d.youtube); d.zoom = zoomId(d.zoom); if (d.discord) d.discord = "#" + d.discord.replace(/^#/, "");
+    d.youtube = youtubeId(d.youtube); d.zoom = zoomId(d.zoom); if (d.channel) d.channel = "#" + d.channel.replace(/^#/, "");
     const scope = chosenScope(f);
     if (kind === "change" && !request && !changes(e, d).length) { errors.hidden = false; errors.replaceChildren("Nothing has changed yet."); return; }
     if (request) { publish(kind, e, d, scope, `Requested by ${FROM[request.by]}, edited and approved by the Team`); request.state = "approved"; request.draft = d; request.scope = scope; request.reply = "Approved with changes."; say("Approved. The calendar is updated, and it's on the Share Updates list."); }
